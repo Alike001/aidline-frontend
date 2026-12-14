@@ -6,9 +6,7 @@ import { DonatePanel } from '@/components/campaign/DonatePanel';
 import { FundingBar } from '@/components/campaign/FundingBar';
 import { KIND } from '@/components/campaign/kind';
 import { Wordmark } from '@/components/layout/Wordmark';
-import { api } from '@/lib/api';
 import { embedDonateState } from '@/lib/embed';
-import { safe } from '@/lib/safe';
 import { ApiError, api, type CampaignDetail } from '@/lib/api';
 
 interface Props {

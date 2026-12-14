@@ -193,7 +193,8 @@ export function VerifierBondPanel({
           <div>
             <p className="font-medium text-ink">Bond pending withdrawal</p>
             <p className="mt-1 text-sm text-ink-soft">
-              Remaining bond: <span className="figure text-ink">{formatAmount(bond.remaining)}</span>
+              Remaining bond:{' '}
+              <span className="figure text-ink">{formatAmount(bond.remaining)}</span>
               {bond.deregisteredAt > 0 && (
                 <> · Deregistered {formatDate(new Date(bond.deregisteredAt * 1000))}</>
               )}

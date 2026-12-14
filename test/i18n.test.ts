@@ -61,7 +61,12 @@ describe('message catalogs', () => {
   });
 
   it('actually differs from English where a translation is expected', () => {
-    for (const key of ['nav.campaigns', 'tx.step.sign', 'verify.title', 'wallet.disconnect'] as const) {
+    for (const key of [
+      'nav.campaigns',
+      'tx.step.sign',
+      'verify.title',
+      'wallet.disconnect',
+    ] as const) {
       expect(fr[key]).not.toBe(en[key]);
       expect(es[key]).not.toBe(en[key]);
     }

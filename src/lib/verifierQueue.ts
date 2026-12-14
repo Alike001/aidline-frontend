@@ -15,7 +15,8 @@ export interface QueueItem {
 function byQueueOrder(a: QueueItem, b: QueueItem): number {
   // Milestones that can be released now come first, then the soonest deadline.
   if (a.funded !== b.funded) return a.funded ? -1 : 1;
-  const deadlines = new Date(a.campaign.deadline).getTime() - new Date(b.campaign.deadline).getTime();
+  const deadlines =
+    new Date(a.campaign.deadline).getTime() - new Date(b.campaign.deadline).getTime();
   if (Number.isFinite(deadlines) && deadlines !== 0) return deadlines;
   return a.campaign.id.localeCompare(b.campaign.id, 'en', { numeric: true });
 }
@@ -51,7 +52,7 @@ export async function fetchActiveCampaigns(
   list: typeof api.campaigns = api.campaigns,
 ): Promise<Campaign[]> {
   const campaigns: Campaign[] = [];
-  for (let offset = 0; offset < MAX_CAMPAIGNS; ) {
+  for (let offset = 0; offset < MAX_CAMPAIGNS;) {
     const page = await list({ status: 'active', limit: PAGE_SIZE, offset });
     campaigns.push(...page.items);
     offset += page.items.length;

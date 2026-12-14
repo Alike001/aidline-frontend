@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // If the API is unreachable, still serve the static pages.
-  for (let offset = 0; offset < MAX_CAMPAIGNS; ) {
+  for (let offset = 0; offset < MAX_CAMPAIGNS;) {
     const page = await safe(() => api.campaigns({ limit: PAGE_SIZE, offset }));
     if (!page || page.items.length === 0) break;
 

@@ -41,6 +41,8 @@ export function SponsorPoolPanel({
   const [amountInput, setAmountInput] = useState('100');
   const [ratioInput, setRatioInput] = useState('100');
   const [lastAction, setLastAction] = useState<'deposit' | 'return'>('deposit');
+  // Read the clock once per mount, not on every render.
+  const [now] = useState(() => Date.now());
 
   useEffect(() => {
     setPool(initialPool);
@@ -67,7 +69,7 @@ export function SponsorPoolPanel({
   }, [address, campaign.id, pool?.sponsor]);
 
   const campaignEnded =
-    campaign.status !== 'active' || new Date(campaign.deadline).getTime() <= Date.now();
+    campaign.status !== 'active' || new Date(campaign.deadline).getTime() <= now;
   const isSponsor = Boolean(pool && address && pool.sponsor === address);
   const canReturn = Boolean(pool && isSponsor && campaignEnded && pool.remaining > 0n);
   const canDeposit = campaign.status === 'active' && !campaignEnded && !isSponsor;
@@ -84,8 +86,7 @@ export function SponsorPoolPanel({
           ? `Your wallet holds ${formatAmount(balance)}.`
           : null;
 
-  const ratioError =
-    ratioBps === null ? 'Enter a match percentage between 0.01% and 100%.' : null;
+  const ratioError = ratioBps === null ? 'Enter a match percentage between 0.01% and 100%.' : null;
 
   const depositInvalid = amountError ?? ratioError;
 
@@ -190,9 +191,7 @@ export function SponsorPoolPanel({
                 </span>
               </div>
               <p className="hint">Deposited up front as the maximum total match.</p>
-              {amountError && (
-                <p className="mt-1.5 text-[0.8125rem] text-danger">{amountError}</p>
-              )}
+              {amountError && <p className="mt-1.5 text-[0.8125rem] text-danger">{amountError}</p>}
             </div>
 
             <div>
@@ -234,9 +233,7 @@ export function SponsorPoolPanel({
                 </span>
               </div>
               <p className="hint">Percentage of each donation matched (0.01% to 100%).</p>
-              {ratioError && (
-                <p className="mt-1.5 text-[0.8125rem] text-danger">{ratioError}</p>
-              )}
+              {ratioError && <p className="mt-1.5 text-[0.8125rem] text-danger">{ratioError}</p>}
             </div>
 
             {wallet.status === 'connected' ? (
@@ -245,18 +242,21 @@ export function SponsorPoolPanel({
                 className="btn btn-primary w-full"
                 disabled={busy || depositInvalid !== null}
               >
-                Fund matching pool{amount !== null && amount > 0n ? ` (${formatAmount(amount)})` : ''}
+                Fund matching pool
+                {amount !== null && amount > 0n ? ` (${formatAmount(amount)})` : ''}
               </button>
             ) : (
-              <button type="button" className="btn btn-primary w-full" onClick={() => void connect()}>
+              <button
+                type="button"
+                className="btn btn-primary w-full"
+                onClick={() => void connect()}
+              >
                 Connect wallet to sponsor
               </button>
             )}
           </form>
 
-          {lastAction === 'deposit' && (
-            <TxStatus state={state} success="Matching pool funded." />
-          )}
+          {lastAction === 'deposit' && <TxStatus state={state} success="Matching pool funded." />}
         </section>
       )}
     </div>

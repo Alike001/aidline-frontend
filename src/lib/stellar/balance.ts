@@ -83,9 +83,7 @@ export async function getCampaignEscrow(campaignId: string | bigint): Promise<bi
   const released = campaign.released;
   if (
     (typeof raised !== 'bigint' && typeof raised !== 'number' && typeof raised !== 'string') ||
-    (typeof released !== 'bigint' &&
-      typeof released !== 'number' &&
-      typeof released !== 'string')
+    (typeof released !== 'bigint' && typeof released !== 'number' && typeof released !== 'string')
   ) {
     return null;
   }

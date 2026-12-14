@@ -50,10 +50,9 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
       const m = c.metadata;
       return Boolean(
         m?.title?.toLowerCase().includes(term) ||
-          m?.summary?.toLowerCase().includes(term) ||
-          m?.location?.toLowerCase().includes(term) ||
-          m?.organizer?.toLowerCase().includes(term) ||
-          c.location?.toLowerCase().includes(term),
+        m?.summary?.toLowerCase().includes(term) ||
+        m?.location?.toLowerCase().includes(term) ||
+        m?.organizer?.toLowerCase().includes(term),
       );
     });
 
@@ -64,10 +63,9 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
           const m = c.metadata;
           return Boolean(
             m?.title?.toLowerCase().includes(term) ||
-              m?.summary?.toLowerCase().includes(term) ||
-              m?.location?.toLowerCase().includes(term) ||
-              m?.organizer?.toLowerCase().includes(term) ||
-              c.location?.toLowerCase().includes(term),
+            m?.summary?.toLowerCase().includes(term) ||
+            m?.location?.toLowerCase().includes(term) ||
+            m?.organizer?.toLowerCase().includes(term),
           );
         }))
     ) {
@@ -90,7 +88,10 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
 
       <div className="mt-10 flex flex-col gap-4 border-y border-rule py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-6">
-          <nav aria-label="Campaign type" className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+          <nav
+            aria-label="Campaign type"
+            className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]"
+          >
             {KINDS.map((k) => (
               <Link
                 key={k.label}

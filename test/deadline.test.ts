@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { deadlineLabel, deadlineParts, formatDate } from '@/lib/format';
+import {
+  addDays,
+  deadlineEndUtc,
+  deadlineHint,
+  defaultDeadline,
+  localDate,
+  minimumDeadline,
+} from '@/lib/deadline';
 
 const now = new Date('2026-10-03T12:00:00Z');
 
@@ -46,16 +54,10 @@ describe('formatDate', () => {
     expect(formatDate('2026-03-07T00:00:00Z', 'es-ES')).toMatch(/^07 mar\.? 2026$/);
   });
 
-  it('reads the date in UTC, so it does not slip a day with the reader\'s time zone', () => {
+  it("reads the date in UTC, so it does not slip a day with the reader's time zone", () => {
     expect(formatDate('2026-10-03T23:30:00Z', 'fr-FR')).toMatch(/^03 oct\.? 2026$/);
-import {
-  addDays,
-  deadlineEndUtc,
-  deadlineHint,
-  defaultDeadline,
-  localDate,
-  minimumDeadline,
-} from '@/lib/deadline';
+  });
+});
 
 describe('deadline dates', () => {
   const morningInSydney = new Date('2026-11-24T20:30:00Z');

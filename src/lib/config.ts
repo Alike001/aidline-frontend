@@ -1,7 +1,7 @@
 const VALID_NETWORKS = ['testnet', 'mainnet', 'futurenet'] as const;
 
 const networkRaw = process.env.NEXT_PUBLIC_STELLAR_NETWORK ?? 'testnet';
-if (!VALID_NETWORKS.includes(networkRaw as any)) {
+if (!(VALID_NETWORKS as readonly string[]).includes(networkRaw)) {
   throw new Error(
     `Invalid NEXT_PUBLIC_STELLAR_NETWORK: ${networkRaw}. Must be one of: ${VALID_NETWORKS.join(', ')}`,
   );
@@ -23,11 +23,13 @@ if (isNaN(tokenDecimalsRaw)) {
   );
 }
 
-const isProduction = process.env.NODE_ENV === 'production';
-const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
+// Only a real production deploy must have every value set. NODE_ENV is also 'production' for
+// `next typegen` and local builds, which must keep working without a deployment's variables.
+const isProduction = process.env.VERCEL_ENV === 'production';
+const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000').replace(/\/$/, '');
 const contractId = process.env.NEXT_PUBLIC_AIDLINE_CONTRACT_ID ?? '';
 
-if (isProduction && !apiUrl) {
+if (isProduction && !process.env.NEXT_PUBLIC_API_URL) {
   throw new Error('NEXT_PUBLIC_API_URL is required in production.');
 }
 if (isProduction && !contractId) {

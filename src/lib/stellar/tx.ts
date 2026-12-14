@@ -125,12 +125,7 @@ export const aidline = {
   ) => invoke(donor, 'donate', [addr(donor), u64(campaignId), i128(amount)], sign, on),
 
   /** Approves the Aidline contract to pull up to `amount` tokens for pledges. */
-  approveToken: async (
-    donor: string,
-    amount: bigint,
-    sign: Signer,
-    on?: (s: Status) => void,
-  ) => {
+  approveToken: async (donor: string, amount: bigint, sign: Signer, on?: (s: Status) => void) => {
     const latest = await server().getLatestLedger();
     // ~30 days on Stellar (~5s per ledger)
     const expirationLedger = latest.sequence + 518_400;
@@ -151,11 +146,22 @@ export const aidline = {
     pledgedAmount: bigint,
     sign: Signer,
     on?: (s: Status) => void,
-  ) => invoke<bigint>(donor, 'create_pledge', [addr(donor), u64(campaignId), i128(pledgedAmount)], sign, on),
+  ) =>
+    invoke<bigint>(
+      donor,
+      'create_pledge',
+      [addr(donor), u64(campaignId), i128(pledgedAmount)],
+      sign,
+      on,
+    ),
 
   /** Cancels an active pledge so no further milestones pull from it. */
-  cancelPledge: (donor: string, pledgeId: string | bigint, sign: Signer, on?: (s: Status) => void) =>
-    invoke(donor, 'cancel_pledge', [addr(donor), u64(pledgeId)], sign, on),
+  cancelPledge: (
+    donor: string,
+    pledgeId: string | bigint,
+    sign: Signer,
+    on?: (s: Status) => void,
+  ) => invoke(donor, 'cancel_pledge', [addr(donor), u64(pledgeId)], sign, on),
 
   refund: (donor: string, campaignId: string, sign: Signer, on?: (s: Status) => void) =>
     invoke<bigint>(donor, 'refund', [addr(donor), u64(campaignId)], sign, on),
@@ -226,12 +232,8 @@ export const aidline = {
   ) => invoke(verifier, 'register_with_bond', [addr(verifier), i128(bondAmount)], sign, on),
 
   /** Deregisters a verifier and starts the bond withdrawal delay countdown. */
-  deregisterVerifier: (
-    caller: string,
-    verifier: string,
-    sign: Signer,
-    on?: (s: Status) => void,
-  ) => invoke(caller, 'deregister_verifier', [addr(caller), addr(verifier)], sign, on),
+  deregisterVerifier: (caller: string, verifier: string, sign: Signer, on?: (s: Status) => void) =>
+    invoke(caller, 'deregister_verifier', [addr(caller), addr(verifier)], sign, on),
 
   /** Withdraws a deregistered verifier's remaining bond after the delay has elapsed. */
   withdrawBond: (verifier: string, sign: Signer, on?: (s: Status) => void) =>

@@ -58,8 +58,15 @@ function pledgeStatusLabel(pledge: Pledge): string {
 }
 
 export function DonatePanel({ campaign }: { campaign: CampaignDetail }) {
-  const { address, state: wallet, balance, connect, sign, refreshBalance, isWrongNetwork } =
-    useWallet();
+  const {
+    address,
+    state: wallet,
+    balance,
+    connect,
+    sign,
+    refreshBalance,
+    isWrongNetwork,
+  } = useWallet();
   const { state, run, reset, busy } = useTx();
   const { formatFiat } = useFiat();
   const [mode, setMode] = useState<'donate' | 'pledge'>('donate');

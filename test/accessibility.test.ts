@@ -62,7 +62,10 @@ describe('automated accessibility checks', () => {
       const buttonTags = content.match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? [];
       for (const button of buttonTags) {
         const openingTag = button.match(/^<button\b[^>]*>/)?.[0] ?? '';
-        const inner = button.replace(/^<button\b[^>]*>/, '').replace(/<\/button>$/, '').trim();
+        const inner = button
+          .replace(/^<button\b[^>]*>/, '')
+          .replace(/<\/button>$/, '')
+          .trim();
         const hasAccessibleName =
           /\baria-label\s*=/.test(openingTag) ||
           /\baria-labelledby\s*=/.test(openingTag) ||

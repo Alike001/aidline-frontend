@@ -247,17 +247,14 @@ export const api = {
       offset?: number;
     } = {},
   ) => request<{ items: Campaign[]; total: number }>(`/campaigns${query(params)}`),
-  campaign: (id: string) =>
-    request<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`),
+  campaign: (id: string) => request<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`),
   donations: (
     id: string,
     limitOrParams: number | { limit?: number; offset?: number } = 20,
     offset?: number,
   ) => {
     const params =
-      typeof limitOrParams === 'number'
-        ? { limit: limitOrParams, offset }
-        : limitOrParams;
+      typeof limitOrParams === 'number' ? { limit: limitOrParams, offset } : limitOrParams;
     return request<{ items: Donation[]; total?: number }>(
       `/campaigns/${encodeURIComponent(id)}/donations${query(params)}`,
     );
@@ -266,10 +263,8 @@ export const api = {
   verifiers: () => request<{ items: Verifier[] }>('/verifiers'),
   verifier: (address: string) =>
     request<Verifier & { active: boolean }>(`/verifiers/${encodeURIComponent(address)}`),
-  donor: (address: string) =>
-    request<DonorHistory>(`/donors/${encodeURIComponent(address)}`),
-  receipt: (txHash: string) =>
-    request<DonationReceipt>(`/receipts/${encodeURIComponent(txHash)}`),
+  donor: (address: string) => request<DonorHistory>(`/donors/${encodeURIComponent(address)}`),
+  receipt: (txHash: string) => request<DonationReceipt>(`/receipts/${encodeURIComponent(txHash)}`),
   donation: (txHash: string) =>
     request<DonationReceipt>(`/donations/${encodeURIComponent(txHash)}`),
 

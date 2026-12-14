@@ -11,19 +11,14 @@ import { MilestoneLedger } from '@/components/campaign/MilestoneLedger';
 import { OnChainProofPanel } from '@/components/campaign/OnChainProofPanel';
 import { RecentDonations } from '@/components/campaign/RecentDonations';
 import { RefundPanel } from '@/components/campaign/RefundPanel';
+import { SponsorPool } from '@/components/campaign/SponsorPool';
 import { SponsorPoolPanel } from '@/components/campaign/SponsorPoolPanel';
 import { VerifierPanel } from '@/components/campaign/VerifierPanel';
 import { Container } from '@/components/ui/Container';
 import { api, ApiError } from '@/lib/api';
 import { getCampaign } from '@/lib/campaignData';
 import { explorer, config } from '@/lib/config';
-import {
-  deadlineLabel,
-  formatAmount,
-  formatDate,
-  shortAddress,
-  splitParagraphs,
-} from '@/lib/format';
+import { deadlineLabel, formatDate, shortAddress, splitParagraphs } from '@/lib/format';
 import { safe } from '@/lib/safe';
 import { getCampaignEscrow, getSponsorPool } from '@/lib/stellar/balance';
 
@@ -220,7 +215,9 @@ export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) 
               <dl className="mt-3 border-t border-rule text-sm">
                 <Fact label="Verified by">
                   <Link href={`/verifiers/${campaign.verifier}`} className="link">
-                    {verifier?.orgName ?? <span className="figure">{shortAddress(campaign.verifier, 5)}</span>}
+                    {verifier?.orgName ?? (
+                      <span className="figure">{shortAddress(campaign.verifier, 5)}</span>
+                    )}
                   </Link>
                 </Fact>
                 <Fact label="Paid to">

@@ -44,7 +44,9 @@ describe('backedCampaignIds', () => {
 
   it('keeps a campaign marked even after a refund, because the wallet did back it', () => {
     const h = history('3');
-    h.refunds = [{ campaignId: '3', amount: '100', txHash: 'r', createdAt: '2026-10-02T00:00:00Z' }];
+    h.refunds = [
+      { campaignId: '3', amount: '100', txHash: 'r', createdAt: '2026-10-02T00:00:00Z' },
+    ];
     expect(backedCampaignIds(h).has('3')).toBe(true);
   });
 });

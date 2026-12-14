@@ -23,12 +23,16 @@ export function MilestoneLedger({
     BigInt(campaign.raised) - BigInt(campaign.released) - BigInt(campaign.refunded ?? 0);
   const currentEscrow = escrowAmount > 0n ? escrowAmount : 0n;
 
-  let unreleasedNeeded = 0n;
-  const escrowCovered = campaign.milestones.map((m) => {
-    if (m.released) return false;
-    unreleasedNeeded += BigInt(m.amount);
-    return currentEscrow >= unreleasedNeeded;
-  });
+  // Escrow pays unreleased milestones in order, so each one is covered while the running total
+  // of unreleased amounts up to it fits in the current escrow.
+  const escrowCovered = campaign.milestones.reduce<{ needed: bigint; covered: boolean[] }>(
+    (acc, m) => {
+      if (m.released) return { needed: acc.needed, covered: [...acc.covered, false] };
+      const needed = acc.needed + BigInt(m.amount);
+      return { needed, covered: [...acc.covered, currentEscrow >= needed] };
+    },
+    { needed: 0n, covered: [] },
+  ).covered;
 
   const advance =
     campaign.kind === 'emergency' &&
