@@ -35,7 +35,12 @@ describe('txSteps', () => {
   });
 
   it('marks the active step current, earlier ones complete and later ones upcoming', () => {
-    expect(statuses({ phase: 'preparing' })).toEqual(['current', 'upcoming', 'upcoming', 'upcoming']);
+    expect(statuses({ phase: 'preparing' })).toEqual([
+      'current',
+      'upcoming',
+      'upcoming',
+      'upcoming',
+    ]);
     expect(statuses({ phase: 'prepared', fee: '0.01' })).toEqual([
       'current',
       'upcoming',

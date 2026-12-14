@@ -143,14 +143,15 @@ export function WalletButton() {
               {state.walletName
                 ? t('wallet.connectedWith', { name: state.walletName })
                 : t('wallet.connected')}{' '}
-              ·{' '}
-              {config.network}
+              · {config.network}
             </p>
             <p className="figure mt-2 break-all text-[0.8125rem] text-ink">{state.address}</p>
             <p className="mt-3 flex items-baseline justify-between">
               <span className="text-ink-muted">{t('wallet.balance')}</span>
               <span className="figure text-base text-ink">
-                {balance === null ? t('wallet.notFunded') : formatAmount(balance, { maxFraction: 4 })}
+                {balance === null
+                  ? t('wallet.notFunded')
+                  : formatAmount(balance, { maxFraction: 4 })}
               </span>
             </p>
             {balance === null && config.network === 'testnet' && (

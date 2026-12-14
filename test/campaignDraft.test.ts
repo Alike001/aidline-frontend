@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isCampaignDraftEmpty,
-  parseCampaignDraft,
-  type CampaignDraft,
-} from '@/lib/campaignDraft';
+import { isCampaignDraftEmpty, parseCampaignDraft, type CampaignDraft } from '@/lib/campaignDraft';
 
 const emptyDraft: CampaignDraft = {
   kind: 'emergency',

@@ -6,11 +6,12 @@ import type { CampaignStatus } from '@/lib/api';
  * campaign takes donations; for any other status a donation would fail in the
  * contract, so the widget says what state the campaign is in instead.
  */
-export type EmbedDonateState =
-  | { canDonate: true }
-  | { canDonate: false; message: string };
+export type EmbedDonateState = { canDonate: true } | { canDonate: false; message: string };
 
 export function embedDonateState(status: CampaignStatus): EmbedDonateState {
   if (status === 'active') return { canDonate: true };
-  return { canDonate: false, message: `This campaign is no longer taking donations: ${STATUS_LABEL[status].toLowerCase()}.` };
+  return {
+    canDonate: false,
+    message: `This campaign is no longer taking donations: ${STATUS_LABEL[status].toLowerCase()}.`,
+  };
 }

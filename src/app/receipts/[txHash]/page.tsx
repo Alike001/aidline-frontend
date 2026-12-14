@@ -21,9 +21,7 @@ async function loadReceipt(txHash: string): Promise<DonationReceipt> {
   }
 }
 
-export async function generateMetadata(
-  props: PageProps<'/receipts/[txHash]'>,
-): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<'/receipts/[txHash]'>): Promise<Metadata> {
   const { txHash } = await props.params;
   return {
     title: `Donation receipt ${shortAddress(txHash, 8)}`,
@@ -60,18 +58,19 @@ export default async function ReceiptPage(props: PageProps<'/receipts/[txHash]'>
 
   const donation = receipt.donation ?? receipt;
   const campaignId = receipt.campaignId ?? donation.campaignId;
-  const campaign = receipt.campaign ??
-    (campaignId ? await safe(() => api.campaign(campaignId)) : null);
+  const campaign =
+    receipt.campaign ?? (campaignId ? await safe(() => api.campaign(campaignId)) : null);
   const status =
-    receipt.campaignStatus ?? campaign?.status ?? ('campaignStatus' in receipt
-      ? String(receipt.campaignStatus ?? '')
-      : '');
+    receipt.campaignStatus ??
+    campaign?.status ??
+    ('campaignStatus' in receipt ? String(receipt.campaignStatus ?? '') : '');
   const raised = receipt.raised ?? campaign?.goal ?? receipt.campaign?.goal;
   const released = receipt.released ?? campaign?.released ?? receipt.campaign?.released;
   const refunded = receipt.refunded ?? campaign?.refunded ?? receipt.campaign?.refunded ?? '0';
   const resolvedCampaignId = campaignId ?? campaign?.id;
   const campaignTitle =
-    receipt.campaignTitle ?? campaign?.metadata?.title ??
+    receipt.campaignTitle ??
+    campaign?.metadata?.title ??
     (resolvedCampaignId ? `Campaign #${resolvedCampaignId}` : 'Campaign');
   const beneficiary = receipt.beneficiary ?? campaign?.beneficiary;
 
@@ -140,9 +139,7 @@ export default async function ReceiptPage(props: PageProps<'/receipts/[txHash]'>
             <span>{fundsNow}</span>
           </ReceiptFact>
           {escrowAmount !== null && escrowAmount > 0n && (
-            <ReceiptFact label="Current campaign escrow">
-              {formatAmount(escrowAmount)}
-            </ReceiptFact>
+            <ReceiptFact label="Current campaign escrow">{formatAmount(escrowAmount)}</ReceiptFact>
           )}
           {beneficiary && (
             <ReceiptFact label="Beneficiary">
@@ -155,8 +152,8 @@ export default async function ReceiptPage(props: PageProps<'/receipts/[txHash]'>
         </dl>
 
         <p className="mt-8 text-sm text-ink-muted">
-          This receipt is a public Aidline record. It can be shared with anyone using this page&apos;s
-          link.
+          This receipt is a public Aidline record. It can be shared with anyone using this
+          page&apos;s link.
         </p>
       </div>
     </Container>

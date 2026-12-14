@@ -33,10 +33,12 @@ afterEach(() => {
 describe('sitemap', () => {
   it('pages through the API until every campaign is listed', async () => {
     const allCampaigns = Array.from({ length: 250 }, (_, i) => makeCampaign(i));
-    const spy = vi.spyOn(api, 'campaigns').mockImplementation(async ({ limit = 100, offset = 0 } = {}) => ({
-      items: allCampaigns.slice(offset, offset + limit),
-      total: allCampaigns.length,
-    }));
+    const spy = vi
+      .spyOn(api, 'campaigns')
+      .mockImplementation(async ({ limit = 100, offset = 0 } = {}) => ({
+        items: allCampaigns.slice(offset, offset + limit),
+        total: allCampaigns.length,
+      }));
 
     const entries = await sitemap();
     const campaignUrls = entries.map((e) => e.url).filter((u) => u.includes('/campaigns/'));

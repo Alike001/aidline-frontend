@@ -24,16 +24,16 @@ export async function generateMetadata(
   const { address } = await props.params;
   const verifier = await safe(() => api.verifier(address));
   return {
-    title: verifier?.orgName ? `${verifier.orgName} — Verifier` : `Verifier ${shortAddress(address, 6)}`,
+    title: verifier?.orgName
+      ? `${verifier.orgName} — Verifier`
+      : `Verifier ${shortAddress(address, 6)}`,
     description: verifier?.description ?? 'Aidline verifier profile and verification record.',
     alternates: { canonical: `/verifiers/${address}` },
     robots: verifier ? undefined : { index: false },
   };
 }
 
-export default async function VerifierProfilePage(
-  props: PageProps<'/verifiers/[address]'>,
-) {
+export default async function VerifierProfilePage(props: PageProps<'/verifiers/[address]'>) {
   const { address } = await props.params;
   if (!/^G[A-Z2-7]{55}$/.test(address)) notFound();
 

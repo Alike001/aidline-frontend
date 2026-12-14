@@ -21,10 +21,7 @@ export function SiteHeader() {
             </span>
           )}
         </div>
-        <NavLinks
-          ariaLabel="Main"
-          className="hidden items-center gap-7 text-[0.9375rem] md:flex"
-        />
+        <NavLinks ariaLabel="Main" className="hidden items-center gap-7 text-[0.9375rem] md:flex" />
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
           <CurrencyPicker />

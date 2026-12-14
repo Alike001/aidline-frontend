@@ -164,18 +164,12 @@ export type DeadlineParts =
   | { kind: 'ended' }
   | { kind: 'withinHour' }
   | { kind: 'hours'; hours: number }
-  | { kind: 'days'; days: number };
-
-/**
- * The deadline as data, so each language can word it: ended, ends within the hour,
- * N hours left (under a day), or N whole days left.
-  | { kind: 'today' }
   | { kind: 'days'; days: number }
   | { kind: 'unknown' };
 
 /**
- * The deadline as data, so each language can word it: ended, ends today, N whole days left,
- * or `unknown` when the input is not a valid date.
+ * The deadline as data, so each language can word it: ended, ends within the hour, N hours left
+ * (under a day), N whole days left, or `unknown` when the input is not a valid date.
  */
 export function deadlineParts(iso: string, now = new Date()): DeadlineParts {
   const date = safeDate(iso);
@@ -187,8 +181,7 @@ export function deadlineParts(iso: string, now = new Date()): DeadlineParts {
   return { kind: 'days', days: Math.floor(ms / 86_400_000) };
 }
 
-/** "12 days left", "9 hours left", "Ends within the hour", "Ended 3 Oct 2026" */
-/** "12 days left", "Ends today", "Ended 3 Oct 2026", or "" for an invalid input. */
+/** "12 days left", "9 hours left", "Ends within the hour", "Ended 3 Oct 2026", or "" if invalid. */
 export function deadlineLabel(iso: string, now = new Date()): string {
   const parts = deadlineParts(iso, now);
   if (parts.kind === 'unknown') return '';

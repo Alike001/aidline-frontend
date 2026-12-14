@@ -36,7 +36,7 @@ describe('config', () => {
 
   it('throws on missing NEXT_PUBLIC_API_URL in production', async () => {
     vi.resetModules();
-    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_API_URL', '');
     await expect(() => import('@/lib/config')).rejects.toThrow(
       'NEXT_PUBLIC_API_URL is required in production',
@@ -46,7 +46,7 @@ describe('config', () => {
 
   it('throws on missing NEXT_PUBLIC_AIDLINE_CONTRACT_ID in production', async () => {
     vi.resetModules();
-    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('VERCEL_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_API_URL', 'http://api.example.com');
     vi.stubEnv('NEXT_PUBLIC_AIDLINE_CONTRACT_ID', '');
     await expect(() => import('@/lib/config')).rejects.toThrow(

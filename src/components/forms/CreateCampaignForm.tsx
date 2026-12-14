@@ -414,7 +414,7 @@ export function CreateCampaignForm({
                 setVerifier(
                   verifiers.some((item) => item.address === draft.verifier)
                     ? draft.verifier
-                    : verifiers[0]?.address ?? '',
+                    : (verifiers[0]?.address ?? ''),
                 );
                 setDeadline(draft.deadline);
                 setMilestones(draft.milestones);
@@ -455,8 +455,8 @@ export function CreateCampaignForm({
       )}
       {draftStatus === 'unavailable' && (
         <p role="status" className="text-xs text-ink-muted">
-          This browser blocked draft storage. You can keep editing, but the draft may not survive
-          a reload.
+          This browser blocked draft storage. You can keep editing, but the draft may not survive a
+          reload.
         </p>
       )}
 

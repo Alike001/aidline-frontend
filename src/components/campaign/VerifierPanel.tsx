@@ -219,10 +219,7 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
             type="submit"
             className="btn btn-primary w-full"
             disabled={
-              busy ||
-              note.trim().length < 10 ||
-              !isProofSelectionValid(files) ||
-              isWrongNetwork
+              busy || note.trim().length < 10 || !isProofSelectionValid(files) || isWrongNetwork
             }
           >
             Publish evidence and release {formatAmount(next.amount)}

@@ -41,9 +41,7 @@ export default async function VerifiersPage() {
     safe(getBondWithdrawDelay),
   ]);
   const bonds = verifiers
-    ? await Promise.all(
-        verifiers.items.map((v) => safe(() => getVerifierBond(v.address))),
-      )
+    ? await Promise.all(verifiers.items.map((v) => safe(() => getVerifierBond(v.address))))
     : [];
   return (
     <Container className="pt-12">
