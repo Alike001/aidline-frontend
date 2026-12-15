@@ -23,7 +23,7 @@ jobs:
         env:
           NEXT_PUBLIC_AIDLINE_CONTRACT_ID: CALNXTTPKPTCCWSTN3NHQNZHPXM2IXQZQMFBCCK7LI3N5FRB6DB5NLHK
       - name: Run Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: './.github/lighthouserc.json'
           uploadTargets: 'temporary-public-storage'
