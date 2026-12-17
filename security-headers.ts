@@ -1,4 +1,4 @@
-import { config } from './src/lib/config';
+﻿import { config } from './src/lib/config';
 
 /**
  * Response headers set on every page. `/embed/*` is the one place the site is meant to be framed
@@ -24,13 +24,19 @@ const connectOrigins = Array.from(
       toOrigin(config.apiUrl),
       toOrigin(config.rpcUrl),
       'https://api.coingecko.com',
+      // Stellar Wallets Kit / WalletConnect relays and discovery (defaultModules()).
+      'https://explorer-api.walletconnect.com',
+      'https://rpc.walletconnect.com',
+      'https://api.web3modal.com',
+      'wss://relay.walletconnect.com',
+      'wss://*.walletconnect.com',
     ].filter((origin): origin is string => Boolean(origin)),
   ),
 );
 
 /**
- * Content Security Policy deployed in Report-Only mode first so violations can be observed in
- * browser reports without breaking live traffic before switching to `Content-Security-Policy`.
+ * Content Security Policy enforced on every page. `/embed/*` framing is controlled separately via
+ * `X-Frame-Options: DENY` on `/((?!embed).*)`.
  *
  * Directives:
  * - default-src 'self': Fallback restricting all unlisted resource types to the site's own origin.
@@ -42,7 +48,8 @@ const connectOrigins = Array.from(
  *   campaign/proof images hosted on external HTTPS origins.
  * - font-src 'self' data:: Allows self-hosted Newsreader and IBM Plex fonts plus data-URI fonts.
  * - connect-src: Restricts fetch/XHR/WebSocket calls to same-origin, the configured Aidline API,
- *   the configured Soroban RPC, and CoinGecko for fiat price conversion.
+ *   the configured Soroban RPC, CoinGecko for fiat price conversion, and the WalletConnect
+ *   relays/discovery endpoints the wallet kit uses to connect wallets.
  * - frame-src 'self': Allows same-origin subframes while blocking arbitrary third-party embeds.
  * - object-src 'none': Disables legacy plugin elements (<object>, <embed>, <applet>).
  * - base-uri 'self': Prevents <base> tag injection from rewriting relative script/link URLs.
@@ -79,7 +86,7 @@ export const securityHeaders: HeaderRule[] = [
         value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
       },
       { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
-      { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
+      { key: 'Content-Security-Policy', value: contentSecurityPolicy },
     ],
   },
   {

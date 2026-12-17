@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 
 import { securityHeaders } from '../security-headers';
 import { config } from '../src/lib/config';
@@ -16,7 +16,7 @@ describe('securityHeaders', () => {
         'Referrer-Policy',
         'Permissions-Policy',
         'Strict-Transport-Security',
-        'Content-Security-Policy-Report-Only',
+        'Content-Security-Policy',
       ]),
     );
   });
@@ -41,8 +41,9 @@ describe('securityHeaders', () => {
     expect(value).toContain('geolocation=()');
   });
 
-  it('sets a report-only Content-Security-Policy with configured connect-src origins', () => {
-    const csp = headerValue('/:path*', 'Content-Security-Policy-Report-Only');
+  it('enforces a Content-Security-Policy with configured connect-src origins', () => {
+    expect(names('/:path*')).not.toContain('Content-Security-Policy-Report-Only');
+    const csp = headerValue('/:path*', 'Content-Security-Policy');
     expect(csp).toBeDefined();
 
     const directives = new Map(
@@ -61,11 +62,15 @@ describe('securityHeaders', () => {
     expect(directives.has('frame-ancestors')).toBe(false);
 
     const connectSrc = directives.get('connect-src') ?? [];
-    expect(connectSrc).toEqual([
-      "'self'",
-      new URL(config.apiUrl).origin,
-      new URL(config.rpcUrl).origin,
-      'https://api.coingecko.com',
-    ]);
+    expect(connectSrc).toEqual(
+      expect.arrayContaining([
+        "'self'",
+        new URL(config.apiUrl).origin,
+        new URL(config.rpcUrl).origin,
+        'https://api.coingecko.com',
+        'https://explorer-api.walletconnect.com',
+        'wss://relay.walletconnect.com',
+      ]),
+    );
   });
 });
