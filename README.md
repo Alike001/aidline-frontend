@@ -103,12 +103,16 @@ Association websites and partner platforms can embed a compact, live donation wi
 - **Dimensions**: Recommended width `360px`-`400px`, minimum height `440px`.
 - **Features**: Live milestone funding progress bar, direct wallet connection, instant donation in XLM, and transparent link back to full verification evidence on Aidline.
 
+  Full partner reference (sizing, framing rules, wallet behaviour): [docs/EMBED.md](docs/EMBED.md).
+
 ## Design
 
 Aidline has a deliberate visual identity: an editorial, field report look with paper and ink tones and exactly two signal colors. **Read [DESIGN.md](DESIGN.md) before changing anything visual.** Pull requests that drift toward generic UI patterns will be asked to follow it.
 
 ## Documentation
 
+- [Architecture](docs/ARCHITECTURE.md): reads, writes, the indexer wait and error handling
+- [Theme tokens](docs/THEME.md): colour, font and dark-mode tokens
 - [Deployment](docs/DEPLOYMENT.md): Vercel, other hosts, connecting to the backend
 - [Environment variables](docs/ENVIRONMENT.md): every setting and what it does
 - [Decision records](docs/adr/README.md): why the app is built the way it is

@@ -31,6 +31,34 @@ const SECTIONS = [
     ],
   },
   {
+    kicker: 'Emergency advances',
+    title: 'Some campaigns can draw funds before every milestone is signed',
+    body: [
+      'When a campaign is marked for emergencies, the contract may release an advance before the next milestone is verified. The advance is a small share of what is already in escrow, not extra money. The rest still waits for the verifier. Every advance is listed on the campaign page with its amount and transaction.',
+    ],
+  },
+  {
+    kicker: 'Pledges',
+    title: 'You can promise support before money has to move',
+    body: [
+      'A pledge is a public commitment of an amount to a campaign. Nothing is taken from your wallet when you pledge. When the campaign is ready to collect, you complete the donation in the usual way. The campaign page shows the total pledged next to what has actually been given.',
+    ],
+  },
+  {
+    kicker: 'Sponsor matching',
+    title: 'A sponsor can match what others give',
+    body: [
+      'Some campaigns name a sponsor who matches donations, usually up to a cap shown on the campaign page. Your gift counts once toward the goal; the match is recorded separately so you can see both numbers. Matching never changes who the verifier is or when funds are released.',
+    ],
+  },
+  {
+    kicker: 'Platform fee',
+    title: 'Aidline takes a fee on released funds',
+    body: [
+      'A small fee is taken when a milestone is released, not when you donate. The exact rate is shown on the campaign page before you give and again on the receipt. The fee is how the platform is funded. It is not taken from refunds or from money still in escrow.',
+    ],
+  },
+  {
     kicker: 'Refunds',
     title: 'If a campaign stalls, you take back what was never spent',
     body: [
@@ -78,6 +106,14 @@ export default function HowItWorksPage() {
         <Link href="/campaigns" className="btn btn-primary">
           Browse campaigns
         </Link>
+        <a
+          href="https://github.com/aidline-org/aidline-frontend/blob/main/docs/WALLETS.md"
+          className="btn btn-secondary"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Wallet troubleshooting
+        </a>
         {config.contractId && (
           <a
             href={explorer.contract(config.contractId)}

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({ unstable_rethrow: vi.fn() }));
 
 import sitemap from '@/app/sitemap';
-import { api, type Campaign } from '@/lib/api';
+import { api, type Campaign, type Verifier } from '@/lib/api';
 
 function makeCampaign(index: number): Campaign {
   return {
@@ -26,6 +26,16 @@ function makeCampaign(index: number): Campaign {
   };
 }
 
+function makeVerifier(index: number): Verifier {
+  return {
+    address: `GVERIFIER${index}`,
+    orgName: `Verifier ${index}`,
+    website: null,
+    country: null,
+    description: null,
+  };
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -39,6 +49,7 @@ describe('sitemap', () => {
         items: allCampaigns.slice(offset, offset + limit),
         total: allCampaigns.length,
       }));
+    vi.spyOn(api, 'verifiers').mockResolvedValue({ items: [] });
 
     const entries = await sitemap();
     const campaignUrls = entries.map((e) => e.url).filter((u) => u.includes('/campaigns/'));
@@ -52,12 +63,28 @@ describe('sitemap', () => {
     expect(campaignUrls[249]).toMatch(/\/campaigns\/campaign-249$/);
   });
 
+  it('includes every active verifier profile page', async () => {
+    vi.spyOn(api, 'campaigns').mockResolvedValue({ items: [], total: 0 });
+    const verifiers = [makeVerifier(0), makeVerifier(1), makeVerifier(2)];
+    vi.spyOn(api, 'verifiers').mockResolvedValue({ items: verifiers });
+
+    const entries = await sitemap();
+    const verifierUrls = entries.map((e) => e.url).filter((u) => u.includes('/verifiers/'));
+
+    expect(verifierUrls).toHaveLength(3);
+    expect(verifierUrls[0]).toMatch(/\/verifiers\/GVERIFIER0$/);
+    expect(verifierUrls[1]).toMatch(/\/verifiers\/GVERIFIER1$/);
+    expect(verifierUrls[2]).toMatch(/\/verifiers\/GVERIFIER2$/);
+  });
+
   it('still serves static pages if the API fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(api, 'campaigns').mockRejectedValue(new Error('api down'));
+    vi.spyOn(api, 'verifiers').mockRejectedValue(new Error('api down'));
 
     const entries = await sitemap();
     expect(entries.length).toBeGreaterThanOrEqual(5);
     expect(entries.some((e) => e.url.endsWith('/campaigns'))).toBe(true);
+    expect(entries.some((e) => e.url.endsWith('/verifiers'))).toBe(true);
   });
 });

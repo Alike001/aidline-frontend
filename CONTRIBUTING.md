@@ -79,7 +79,17 @@ Maintainers, before merging a pull request:
 4. Do not run a pull request's code on your machine before you have read it.
 5. Leave the `Stellar Wave` label, complexity and points to the project lead.
 
+## Translations
+
+New visible text must go through the i18n helpers — do not hard-code English in components. Add keys in every locale and use `useI18n()` / `<T>` as described in [docs/i18n.md](docs/i18n.md).
+
+## Components
+
+For what each `src/components` file is for, whether it is a client component and whether it has a story, see [docs/COMPONENTS.md](docs/COMPONENTS.md).
+
 ## Code guidelines
+
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how reads, writes, the indexer wait and error handling fit together.
 
 - Server components fetch data. Client components (`'use client'`) only where you need state, effects or the wallet.
 - Keep token amounts as strings or `bigint`. Use `formatAmount` and `parseAmount` from `src/lib/format.ts`.

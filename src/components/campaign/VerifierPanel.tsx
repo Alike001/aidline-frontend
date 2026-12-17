@@ -6,7 +6,7 @@ import { TxStatus } from '@/components/ui/TxStatus';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import { api, reuseUpload, type CampaignDetail, type CachedUpload } from '@/lib/api';
 import { config } from '@/lib/config';
-import { formatAmount } from '@/lib/format';
+import { formatAmount, formatRelativeTime } from '@/lib/format';
 import {
   formatFileSize,
   isProofSelectionValid,
@@ -16,6 +16,7 @@ import {
   PROOF_UPLOAD_ACCEPT,
 } from '@/lib/proofUpload';
 import { describeError } from '@/lib/stellar/errors';
+import { getApprovalGate, type ApprovalGate } from '@/lib/stellar/balance';
 import { aidline } from '@/lib/stellar/tx';
 import { useTx } from '@/lib/useTx';
 
@@ -34,6 +35,8 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const previewsRef = useRef(previews);
+  const [gate, setGate] = useState<ApprovalGate | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const uploadedProof = useRef<CachedUpload<string, ProofPreview[]> | null>(null);
 
   useEffect(
@@ -42,6 +45,30 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
     },
     [],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    void getApprovalGate(campaign.id).then((g) => {
+      if (!cancelled) setGate(g);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [campaign.id]);
+
+  const cooldownSeconds = gate?.approvalCooldown ?? 0n;
+  const nextApprovalAt =
+    gate && cooldownSeconds > 0n && gate.lastApprovalTime > 0
+      ? (gate.lastApprovalTime + Number(cooldownSeconds)) * 1000
+      : 0;
+  const inCooldown = nextApprovalAt > now;
+
+  useEffect(() => {
+    if (!inCooldown) return;
+    const delay = Math.max(0, nextApprovalAt - Date.now()) + 100;
+    const timer = setTimeout(() => setNow(Date.now()), delay);
+    return () => clearTimeout(timer);
+  }, [inCooldown, nextApprovalAt]);
 
   if (address !== campaign.verifier || campaign.status !== 'active') return null;
 
@@ -215,11 +242,21 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
               </ul>
             )}
           </div>
+          {inCooldown && (
+            <p className="text-[0.9375rem] text-ink-muted" role="status">
+              Next approval allowed {formatRelativeTime(new Date(nextApprovalAt).toISOString())}{' '}
+              ({new Date(nextApprovalAt).toLocaleString()}).
+            </p>
+          )}
           <button
             type="submit"
             className="btn btn-primary w-full"
             disabled={
-              busy || note.trim().length < 10 || !isProofSelectionValid(files) || isWrongNetwork
+              busy ||
+              note.trim().length < 10 ||
+              !isProofSelectionValid(files) ||
+              isWrongNetwork ||
+              inCooldown
             }
           >
             Publish evidence and release {formatAmount(next.amount)}
