@@ -109,6 +109,8 @@ Aidline has a deliberate visual identity: an editorial, field report look with p
 
 ## Documentation
 
+- [Architecture](docs/ARCHITECTURE.md): reads, writes, the indexer wait and error handling
+- [Theme tokens](docs/THEME.md): colour, font and dark-mode tokens
 - [Deployment](docs/DEPLOYMENT.md): Vercel, other hosts, connecting to the backend
 - [Environment variables](docs/ENVIRONMENT.md): every setting and what it does
 - [Decision records](docs/adr/README.md): why the app is built the way it is
