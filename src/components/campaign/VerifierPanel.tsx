@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { TxStatus } from '@/components/ui/TxStatus';
 import { useWallet } from '@/components/wallet/WalletProvider';
-import { api, reuseUpload, type CampaignDetail, type CachedUpload } from '@/lib/api';
+import {
+  api,
+  ApiError,
+  rateLimitWaitMessage,
+  reuseUpload,
+  type CampaignDetail,
+  type CachedUpload,
+} from '@/lib/api';
 import { config } from '@/lib/config';
 import { formatAmount, formatRelativeTime } from '@/lib/format';
 import {
@@ -33,6 +40,9 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
   const [note, setNote] = useState('');
   const [previews, setPreviews] = useState<ProofPreview[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
+  const [rateNow, setRateNow] = useState(() => Date.now());
+  const rateLimited = rateNow < rateLimitedUntil;
   const fileInput = useRef<HTMLInputElement>(null);
   const previewsRef = useRef(previews);
   const [gate, setGate] = useState<ApprovalGate | null>(null);
@@ -69,6 +79,13 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
     const timer = setTimeout(() => setNow(Date.now()), delay);
     return () => clearTimeout(timer);
   }, [inCooldown, nextApprovalAt]);
+
+  useEffect(() => {
+    if (!rateLimited) return;
+    const delay = Math.max(0, rateLimitedUntil - Date.now()) + 50;
+    const timer = setTimeout(() => setRateNow(Date.now()), delay);
+    return () => clearTimeout(timer);
+  }, [rateLimited, rateLimitedUntil]);
 
   if (address !== campaign.verifier || campaign.status !== 'active') return null;
 
@@ -129,7 +146,13 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
         proofUri = (await api.uploadProof(form)).uri;
         uploadedProof.current = { key: proofKey, input: selected, uri: proofUri };
       } catch (err) {
-        setUploadError(describeError(err));
+        if (err instanceof ApiError && err.status === 429) {
+          const seconds = err.retryAfterSeconds ?? 60;
+          setRateLimitedUntil(Date.now() + seconds * 1000);
+          setUploadError(rateLimitWaitMessage(seconds));
+        } else {
+          setUploadError(describeError(err));
+        }
         return;
       }
     }
@@ -256,7 +279,8 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
               note.trim().length < 10 ||
               !isProofSelectionValid(files) ||
               isWrongNetwork ||
-              inCooldown
+              inCooldown ||
+              rateLimited
             }
           >
             Publish evidence and release {formatAmount(next.amount)}

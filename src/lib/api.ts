@@ -232,10 +232,25 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public issues: { path: string; message: string }[] = [],
+    public requestId?: string,
+    public retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+export function parseRetryAfter(header: string | null | undefined): number | null {
+  if (!header) return null;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds);
+  const date = Date.parse(header);
+  if (!Number.isNaN(date)) return Math.max(0, Math.ceil((date - Date.now()) / 1000));
+  return null;
+}
+
+export function rateLimitWaitMessage(seconds: number): string {
+  return Too many requests. Try again in  second.;
 }
 
 /**
@@ -244,18 +259,39 @@ export class ApiError extends Error {
  */
 export const READ_TIMEOUT_MS = 8000;
 
+export const MAX_RETRY_AFTER_MS = 3000;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const read = !init?.method || init.method === 'GET';
-  const res = await fetch(`${config.apiUrl}${path}`, {
-    // #139: Public reads are revalidated every 30 seconds. Pages change slowly,
-    // and router.refresh() after a transaction bypasses the cache for fresh data.
-    next: { revalidate: 30 },
-    ...(read && { signal: AbortSignal.timeout(READ_TIMEOUT_MS) }),
-    ...init,
-  });
-  const body = await res.json().catch(() => null);
+  const attempt = async () => {
+    const res = await fetch(`${config.apiUrl}${path}`, {
+      // #139: Public reads are revalidated every 30 seconds. Pages change slowly,
+      // and router.refresh() after a transaction bypasses the cache for fresh data.
+      next: { revalidate: 30 },
+      ...(read && { signal: AbortSignal.timeout(READ_TIMEOUT_MS) }),
+      ...init,
+    });
+    const body = await res.json().catch(() => null);
+    return { res, body };
+  };
+  let { res, body } = await attempt();
+  if (read && res.status === 503) {
+    const retryAfter = parseRetryAfter(res.headers?.get?.('Retry-After'));
+    const delayMs = Math.min((retryAfter ?? 1) * 1000, MAX_RETRY_AFTER_MS);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    ({ res, body } = await attempt());
+  }
   if (!res.ok) {
-    throw new ApiError(res.status, body?.message ?? res.statusText, body?.issues ?? []);
+    const requestId =
+      (typeof body?.requestId === 'string' ? body.requestId : undefined) ??
+      (typeof body?.request_id === 'string' ? body.request_id : undefined) ??
+      res.headers?.get?.('X-Request-Id') ??
+      undefined;
+    const retryAfterSeconds =
+      res.status === 429 ? (parseRetryAfter(res.headers?.get?.('Retry-After')) ?? 60) : undefined;
+    const message =
+      res.status === 429 ? rateLimitWaitMessage(retryAfterSeconds ?? 60) : (body?.message ?? res.statusText);
+    throw new ApiError(res.status, message, body?.issues ?? [], requestId, retryAfterSeconds);
   }
   return body as T;
 }

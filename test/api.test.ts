@@ -4,6 +4,9 @@ import {
   api,
   ApiError,
   donorPosition,
+  MAX_RETRY_AFTER_MS,
+  parseRetryAfter,
+  rateLimitWaitMessage,
   READ_TIMEOUT_MS,
   reuseUpload,
   type DonorHistory,
@@ -178,6 +181,124 @@ describe('api errors', () => {
   it('lets network failures through unchanged', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
     await expect(api.stats()).rejects.toThrow('fetch failed');
+  });
+
+  it('keeps the request id from the error body as a reference code', async () => {
+    respond(400, { message: 'Invalid request', requestId: 'req-abc123' });
+    const err = (await api.stats().catch((e: unknown) => e)) as ApiError;
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.requestId).toBe('req-abc123');
+  });
+
+  it('shows a plain rate limit message with the wait time from Retry-After', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 429,
+      statusText: 'Too Many Requests',
+      headers: new Headers({ 'Retry-After': '30' }),
+      json: async () => ({ message: 'rate_limited' }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    const err = (await api.createMetadata({
+      title: 'T',
+      summary: 'S',
+      description: 'D',
+      location: 'L',
+    }).catch((e: unknown) => e)) as ApiError;
+    expect(err.status).toBe(429);
+    expect(err.message).toBe(rateLimitWaitMessage(30));
+    expect(err.retryAfterSeconds).toBe(30);
+  });
+});
+
+describe('503 retry', () => {
+  it('retries a read once after the Retry-After delay', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            ok: false,
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: new Headers({ 'Retry-After': '0' }),
+            json: async () => ({ message: 'down' }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          json: async () => ({ campaigns: 1 }),
+        };
+      }),
+    );
+    await expect(api.stats()).resolves.toEqual({ campaigns: 1 });
+    expect(calls).toBe(2);
+  });
+
+  it('never retries writes', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls += 1;
+        return {
+          ok: false,
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers({ 'Retry-After': '0' }),
+          json: async () => ({ message: 'down' }),
+        };
+      }),
+    );
+    await expect(
+      api.createMetadata({ title: 'T', summary: 'S', description: 'D', location: 'L' }),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(calls).toBe(1);
+  });
+
+  it('caps the 503 retry delay at a few seconds', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls += 1;
+        if (calls === 1) {
+          return {
+            ok: false,
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: new Headers({ 'Retry-After': '60' }),
+            json: async () => ({ message: 'down' }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          headers: new Headers(),
+          json: async () => ({ ok: true }),
+        };
+      }),
+    );
+    const pending = api.stats();
+    await vi.advanceTimersByTimeAsync(MAX_RETRY_AFTER_MS);
+    await expect(pending).resolves.toEqual({ ok: true });
+    expect(calls).toBe(2);
+    vi.useRealTimers();
+  });
+});
+
+describe('parseRetryAfter', () => {
+  it('parses seconds and rejects garbage', () => {
+    expect(parseRetryAfter('5')).toBe(5);
+    expect(parseRetryAfter(null)).toBeNull();
+    expect(parseRetryAfter('nope')).toBeNull();
   });
 });
 

@@ -33,7 +33,7 @@ export function CampaignCover({
         alt={coverAlt}
         loading={loading}
         onError={() => setFailedUrl(imageUrl)}
-        className={`object-cover ${className}`}
+        className={`aspect-video object-cover ${className}`}
       />
     );
   }
