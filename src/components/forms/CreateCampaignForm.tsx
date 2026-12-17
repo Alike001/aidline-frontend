@@ -11,6 +11,7 @@ import { useWallet } from '@/components/wallet/WalletProvider';
 import {
   api,
   ApiError,
+  rateLimitWaitMessage,
   reuseUpload,
   type Campaign,
   type CampaignKind,
@@ -83,6 +84,9 @@ export function CreateCampaignForm({
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const rateLimited = now < rateLimitedUntil;
   const [uploading, setUploading] = useState(false);
   const coverPreviewRef = useRef<string | null>(null);
   const [preview, setPreview] = useState(false);
@@ -156,6 +160,13 @@ export function CreateCampaignForm({
     },
     [],
   );
+
+  useEffect(() => {
+    if (!rateLimited) return;
+    const delay = Math.max(0, rateLimitedUntil - Date.now()) + 50;
+    const timer = window.setTimeout(() => setNow(Date.now()), delay);
+    return () => window.clearTimeout(timer);
+  }, [rateLimited, rateLimitedUntil]);
 
   const beneficiary = beneficiaryInput ?? address ?? '';
   const metadata = {
@@ -253,7 +264,13 @@ export function CreateCampaignForm({
       setImageUrl(url);
       clearMetadata();
     } catch (err) {
-      setUploadError(describeError(err));
+      if (err instanceof ApiError && err.status === 429) {
+        const seconds = err.retryAfterSeconds ?? 60;
+        setRateLimitedUntil(Date.now() + seconds * 1000);
+        setUploadError(rateLimitWaitMessage(seconds));
+      } else {
+        setUploadError(describeError(err));
+      }
     } finally {
       setUploading(false);
     }
@@ -282,6 +299,10 @@ export function CreateCampaignForm({
       } catch (err) {
         if (err instanceof ApiError && err.issues.length) {
           setErrors(Object.fromEntries(err.issues.map((i) => [i.path, i.message])));
+        } else if (err instanceof ApiError && err.status === 429) {
+          const seconds = err.retryAfterSeconds ?? 60;
+          setRateLimitedUntil(Date.now() + seconds * 1000);
+          setFormError(rateLimitWaitMessage(seconds));
         } else {
           setFormError(describeError(err));
         }
@@ -880,7 +901,7 @@ export function CreateCampaignForm({
           <button
             type="submit"
             className="btn btn-primary w-full sm:w-auto"
-            disabled={busy || uploading || Boolean(uploadError)}
+            disabled={busy || uploading || Boolean(uploadError) || rateLimited}
           >
             Create campaign{goal !== null ? ` for ${formatAmount(goal)}` : ''}
           </button>

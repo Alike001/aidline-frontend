@@ -2,10 +2,12 @@ export function Notice({
   title,
   children,
   tone = 'neutral',
+  requestId,
 }: {
   title: string;
   children?: React.ReactNode;
   tone?: 'neutral' | 'danger';
+  requestId?: string | null;
 }) {
   return (
     <div
@@ -14,6 +16,9 @@ export function Notice({
     >
       <p className={`font-medium ${tone === 'danger' ? 'text-danger' : 'text-ink'}`}>{title}</p>
       {children && <div className="mt-1 text-[0.9375rem]">{children}</div>}
+      {requestId && (
+        <p className="mt-1 figure text-xs text-ink-muted">Reference: {requestId}</p>
+      )}
     </div>
   );
 }
