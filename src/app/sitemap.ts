@@ -42,5 +42,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     offset += page.items.length;
     if (page.items.length < PAGE_SIZE || offset >= page.total) break;
   }
+
+  // Verifier profile pages are public and listed under /verifiers.
+  const verifiers = await safe(() => api.verifiers());
+  if (verifiers) {
+    for (const v of verifiers.items) {
+      pages.push({
+        url: `${config.siteUrl}/verifiers/${encodeURIComponent(v.address)}`,
+        changeFrequency: 'weekly',
+        priority: 0.5,
+      });
+    }
+  }
+
   return pages;
 }
