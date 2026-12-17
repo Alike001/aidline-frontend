@@ -89,6 +89,8 @@ For what each `src/components` file is for, whether it is a client component and
 
 ## Code guidelines
 
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how reads, writes, the indexer wait and error handling fit together.
+
 - Server components fetch data. Client components (`'use client'`) only where you need state, effects or the wallet.
 - Keep token amounts as strings or `bigint`. Use `formatAmount` and `parseAmount` from `src/lib/format.ts`.
 - Every contract call goes through `aidline.*` in `src/lib/stellar/tx.ts` and is run with `useTx`, so users always see what is happening.
