@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import Script from 'next/script';
 
 import { I18nProvider } from '@/components/i18n/I18nProvider';
@@ -6,6 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import { WalletProvider } from '@/components/wallet/WalletProvider';
+import { api } from '@/lib/api';
 import { config } from '@/lib/config';
 import { FiatProvider } from '@/lib/fiat';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
@@ -27,6 +29,25 @@ export const metadata: Metadata = {
     apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
+
+/** Quiet site-wide notice when the indexer is behind; never blocks page render. */
+async function StaleNotice() {
+  try {
+    const health = await api.health();
+    const stale = health.stale === true || health.status === 'stale';
+    if (!stale) return null;
+  } catch {
+    return null;
+  }
+  return (
+    <p
+      role="status"
+      className="border-b border-rule bg-paper px-4 py-2 text-center text-[0.8125rem] text-ink-muted"
+    >
+      Figures may be behind the blockchain. The indexer has not synced recently.
+    </p>
+  );
+}
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
@@ -51,6 +72,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               >
                 Skip to main content
               </a>
+              <Suspense fallback={null}>
+                <StaleNotice />
+              </Suspense>
               <SiteHeader />
               <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                 {children}

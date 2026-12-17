@@ -37,6 +37,7 @@ export interface ProofFile {
   name: string;
   type: string;
   url: string;
+  thumbnailUrl?: string | null;
 }
 
 export interface Proof {
@@ -136,6 +137,36 @@ export interface VerifierApplication {
   description: string;
   createdAt?: string;
   status?: string;
+}
+
+export interface Health {
+  stale?: boolean;
+  status?: string;
+}
+
+export interface AdminChange {
+  address: string;
+  at?: string | null;
+  txHash?: string | null;
+}
+
+export interface AdminInfo {
+  admins: string[];
+  history?: AdminChange[];
+  changes?: AdminChange[];
+}
+
+export interface WebhookDelivery {
+  ok: boolean;
+  status?: number | null;
+  at?: string | null;
+  error?: string | null;
+}
+
+export interface CampaignWebhook {
+  id: string;
+  url: string;
+  lastDelivery?: WebhookDelivery | null;
 }
 
 /** One daily snapshot from GET /stats/history. Amounts are stroop strings. */
@@ -306,4 +337,19 @@ export const api = {
     }),
   verifierApplications: () => request<{ items: VerifierApplication[] }>('/verifiers/applications'),
   statsHistory: () => request<{ items: StatsHistoryPoint[] }>('/stats/history'),
+  health: () => request<Health>('/health'),
+  admin: () => request<AdminInfo>('/admin'),
+  webhooks: (id: string) =>
+    request<{ items: CampaignWebhook[] }>(`/campaigns/${encodeURIComponent(id)}/webhooks`),
+  addWebhook: (id: string, url: string) =>
+    request<CampaignWebhook>(`/campaigns/${encodeURIComponent(id)}/webhooks`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url }),
+    }),
+  removeWebhook: (id: string, webhookId: string) =>
+    request<void>(
+      `/campaigns/${encodeURIComponent(id)}/webhooks/${encodeURIComponent(webhookId)}`,
+      { method: 'DELETE' },
+    ),
 };

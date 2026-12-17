@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Container } from '@/components/ui/Container';
+import { TxLink } from '@/components/ui/TxLink';
+import { api, type AdminInfo } from '@/lib/api';
 import { config, explorer } from '@/lib/config';
 
 export const metadata: Metadata = { title: 'How it works' };
@@ -75,7 +77,15 @@ const SECTIONS = [
   },
 ];
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  let admin: AdminInfo | null = null;
+  try {
+    admin = await api.admin();
+  } catch {
+    admin = null;
+  }
+  const adminChanges = admin?.history ?? admin?.changes ?? [];
+
   return (
     <Container className="pt-12">
       <p className="kicker">How it works</p>
@@ -101,6 +111,63 @@ export default function HowItWorksPage() {
           </section>
         ))}
       </div>
+
+      <section className="mt-14 grid gap-4 border-t border-rule pt-8 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <p className="figure text-sm text-ink-muted">
+            {String(SECTIONS.length + 1).padStart(2, '0')}
+          </p>
+          <p className="kicker mt-2">Contract control</p>
+        </div>
+        <div className="md:col-span-7">
+          <h2 className="text-[1.75rem]">Who controls the contract</h2>
+          <div className="mt-4 space-y-4 text-[1.0625rem]">
+            <p>
+              Admins can change platform settings. Their identities and every change are on the
+              public record below.
+            </p>
+            {admin ? (
+              <>
+                <div>
+                  <p className="kicker">Current admins</p>
+                  <ul className="mt-2 space-y-1">
+                    {(admin.admins ?? []).map((address) => (
+                      <li key={address} className="figure text-[0.9375rem]">
+                        {address}
+                      </li>
+                    ))}
+                    {(admin.admins ?? []).length === 0 && (
+                      <li className="text-ink-muted">No admins recorded.</li>
+                    )}
+                  </ul>
+                </div>
+                <div>
+                  <p className="kicker">Change history</p>
+                  <ul className="mt-2 space-y-2">
+                    {adminChanges.map((c, i) => (
+                      <li key={`${c.address}-${c.txHash ?? i}`} className="text-[0.9375rem]">
+                        <span className="figure">{c.address}</span>
+                        {c.at && <span className="text-ink-muted"> · {c.at}</span>}
+                        {c.txHash && (
+                          <>
+                            {' · '}
+                            <TxLink hash={c.txHash} />
+                          </>
+                        )}
+                      </li>
+                    ))}
+                    {adminChanges.length === 0 && (
+                      <li className="text-ink-muted">No changes recorded.</li>
+                    )}
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <p className="text-ink-muted">Admin information is unavailable right now.</p>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="mt-16 flex flex-wrap gap-3 border-t-2 border-ink pt-8">
         <Link href="/campaigns" className="btn btn-primary">

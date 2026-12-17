@@ -72,13 +72,20 @@ export function ReleaseFeed({ releases }: { releases: Release[] | null }) {
               </div>
             </div>
             {image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={image.url}
-                alt={`Proof photo 1 of ${imageFiles.length} for milestone ${r.index + 1}`}
-                loading="lazy"
-                className="hidden h-20 w-28 object-cover md:block"
-              />
+              <a
+                href={image.url}
+                target="_blank"
+                rel="noreferrer"
+                className="hidden md:block"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image.thumbnailUrl ?? image.url}
+                  alt={`Proof photo 1 of ${imageFiles.length} for milestone ${r.index + 1}`}
+                  loading="lazy"
+                  className="h-20 w-28 object-cover"
+                />
+              </a>
             ) : (
               <span className="hidden md:block" />
             )}
