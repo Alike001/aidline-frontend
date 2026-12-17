@@ -78,6 +78,14 @@ export default function HowItWorksPage() {
         <Link href="/campaigns" className="btn btn-primary">
           Browse campaigns
         </Link>
+        <a
+          href="https://github.com/aidline-org/aidline-frontend/blob/main/docs/WALLETS.md"
+          className="btn btn-secondary"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Wallet troubleshooting
+        </a>
         {config.contractId && (
           <a
             href={explorer.contract(config.contractId)}
