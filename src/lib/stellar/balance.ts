@@ -92,6 +92,37 @@ export async function getCampaignEscrow(campaignId: string | bigint): Promise<bi
   return escrow >= 0n ? escrow : null;
 }
 
+export interface ApprovalGate {
+  approvalCooldown: bigint;
+  lastApprovalTime: number;
+}
+
+/** Reads the campaign's approval-cooldown gate from the Aidline contract. */
+export async function getApprovalGate(
+  campaignId: string | bigint,
+): Promise<ApprovalGate | null> {
+  const raw = await simulateRead(
+    config.contractId,
+    'get_campaign',
+    nativeToScVal(BigInt(campaignId), { type: 'u64' }),
+  );
+  if (!raw || typeof raw !== 'object') return null;
+
+  const campaign = raw as Record<string, unknown>;
+  const cooldown = campaign.approval_cooldown;
+  const last = campaign.last_approval_time;
+  if (
+    (typeof cooldown !== 'bigint' && typeof cooldown !== 'number' && typeof cooldown !== 'string') ||
+    (typeof last !== 'bigint' && typeof last !== 'number' && typeof last !== 'string')
+  ) {
+    return null;
+  }
+  return {
+    approvalCooldown: BigInt(cooldown),
+    lastApprovalTime: Number(last),
+  };
+}
+
 export type BondStatus = 'Active' | 'PendingWithdrawal' | 'Withdrawn' | 'Slashed';
 
 export interface VerifierBond {
