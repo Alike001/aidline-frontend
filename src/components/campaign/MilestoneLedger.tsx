@@ -135,7 +135,7 @@ export function MilestoneLedger({
                             <a key={f.url} href={f.url} target="_blank" rel="noreferrer">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={f.url}
+                                src={f.thumbnailUrl ?? f.url}
                                 alt={`Proof photo ${i + 1} of ${image.length} for milestone ${m.index + 1}`}
                                 loading="lazy"
                                 className="h-24 w-36 border border-rule object-cover"
