@@ -11,8 +11,11 @@ import { MilestoneLedger } from '@/components/campaign/MilestoneLedger';
 import { OnChainProofPanel } from '@/components/campaign/OnChainProofPanel';
 import { RecentDonations } from '@/components/campaign/RecentDonations';
 import { RefundPanel } from '@/components/campaign/RefundPanel';
+import { RefundsList } from '@/components/campaign/RefundsList';
 import { SponsorPool } from '@/components/campaign/SponsorPool';
 import { SponsorPoolPanel } from '@/components/campaign/SponsorPoolPanel';
+import { SponsorMatches } from '@/components/campaign/SponsorMatches';
+import { PledgesList } from '@/components/campaign/PledgesList';
 import { VerifierPanel } from '@/components/campaign/VerifierPanel';
 import { Container } from '@/components/ui/Container';
 import { api, ApiError } from '@/lib/api';
@@ -44,7 +47,13 @@ export async function generateMetadata(props: PageProps<'/campaigns/[id]'>): Pro
 
 export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) {
   const { id } = await props.params;
-  const [campaign, donations] = await Promise.all([load(id), safe(() => api.donations(id, 10))]);
+  const [campaign, donations, sponsorMatches, refunds, pledges] = await Promise.all([
+    load(id),
+    safe(() => api.donations(id, 10)),
+    safe(() => api.sponsorMatches(id, 5)),
+    safe(() => api.refunds(id, 10)),
+    safe(() => api.pledges(id, 10)),
+  ]);
   const sponsorCandidates = [campaign.sponsor, campaign.creator].filter(
     (v, i, arr): v is string => Boolean(v) && arr.indexOf(v) === i,
   );
@@ -164,6 +173,29 @@ export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) 
               }
             />
           </section>
+
+          {sponsorMatches && sponsorMatches.items && sponsorMatches.items.length > 0 && (
+            <section className="mt-14">
+              <SponsorMatches matches={sponsorMatches.items} />
+            </section>
+          )}
+
+          {pledges && pledges.items && pledges.items.length > 0 && (
+            <section className="mt-14">
+              <PledgesList
+                pledges={pledges.items}
+                totalPledged={pledges.items
+                  .reduce((sum, p) => sum + BigInt(p.amount), 0n)
+                  .toString()}
+              />
+            </section>
+          )}
+
+          {refundable && refunds && refunds.items && refunds.items.length > 0 && (
+            <section className="mt-14">
+              <RefundsList refunds={refunds.items} />
+            </section>
+          )}
         </div>
 
         <aside className="lg:col-span-4">
