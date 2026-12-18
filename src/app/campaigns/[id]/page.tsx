@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CampaignCover } from '@/components/campaign/CampaignCover';
+import { CampaignLiveUpdates } from '@/components/campaign/CampaignLiveUpdates';
 import { CreatorPanel } from '@/components/campaign/CreatorPanel';
 import { DonatePanel } from '@/components/campaign/DonatePanel';
 import { FundingBar } from '@/components/campaign/FundingBar';
@@ -62,6 +63,7 @@ export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) 
 
   return (
     <article>
+      <CampaignLiveUpdates campaignId={campaign.id} />
       {/* #141: Embed code section + #142: JSON-LD structured data */}
       {m && (
         <>
