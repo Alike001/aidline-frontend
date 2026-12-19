@@ -23,7 +23,13 @@ import { Container } from '@/components/ui/Container';
 import { api, ApiError, campaignCsvUrl } from '@/lib/api';
 import { getCampaign } from '@/lib/campaignData';
 import { explorer, config } from '@/lib/config';
-import { deadlineLabel, formatDate, shortAddress, splitParagraphs } from '@/lib/format';
+import {
+  deadlineLabel,
+  formatAmount,
+  formatDate,
+  shortAddress,
+  splitParagraphs,
+} from '@/lib/format';
 import { safe } from '@/lib/safe';
 import { getCampaignEscrow, getSponsorPool } from '@/lib/stellar/balance';
 
@@ -262,6 +268,11 @@ export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) 
                   <AddressLink address={campaign.creator} />
                 </Fact>
                 <Fact label="Deadline">{formatDate(campaign.deadline)}</Fact>
+                {campaign.minDonation &&
+                  /^\d+$/.test(campaign.minDonation) &&
+                  BigInt(campaign.minDonation) > 0n && (
+                    <Fact label="Minimum donation">{formatAmount(campaign.minDonation)}</Fact>
+                  )}
                 <Fact label="Campaign id">
                   <span className="figure">#{campaign.id}</span>
                 </Fact>

@@ -11,14 +11,28 @@ export function initialDonateInput(remaining: bigint, decimals = config.tokenDec
   return formatAmount(amount, { decimals, symbol: false, maxFraction: decimals }).replace(/,/g, '');
 }
 
-/** Hides presets that could never be accepted because they exceed the remaining goal. */
+/**
+ * Hides presets that could never be accepted because they exceed the remaining
+ * goal or fall below the campaign's minimum donation.
+ */
 export function availablePresets(
   presets: readonly string[],
   remaining: bigint,
   decimals = config.tokenDecimals,
+  minDonation = 0n,
 ): string[] {
   return presets.filter((preset) => {
     const amount = parseAmount(preset, decimals);
-    return amount !== null && amount <= remaining;
+    return amount !== null && amount <= remaining && amount >= minDonation;
   });
+}
+
+/** True when the contract would reject `amount` for being below `minDonation`. */
+export function belowMinimum(amount: bigint, minDonation: bigint, remaining: bigint): boolean {
+  return minDonation > 0n && amount < minDonation && amount < remaining;
+}
+
+/** Formats a fee in basis points as a plain percentage, e.g. 250 -> "2.5". */
+export function formatFeePercent(bps: number): string {
+  return String(bps / 100);
 }
