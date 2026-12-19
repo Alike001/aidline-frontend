@@ -230,6 +230,27 @@ export function donorPosition(history: DonorHistory, campaignId: string): DonorP
   return { given, refunded };
 }
 
+export interface SponsorMatch {
+  donor: string;
+  donation: string;
+  matched: string;
+  txHash: string;
+  createdAt: string;
+}
+
+export interface Refund {
+  donor: string;
+  amount: string;
+  txHash: string;
+  createdAt: string;
+}
+
+export interface Pledge {
+  donor: string;
+  amount: string;
+  createdAt: string;
+}
+
 export interface CachedUpload<K, I> {
   key: K;
   input: I;
@@ -411,4 +432,37 @@ export const api = {
       `/campaigns/${encodeURIComponent(id)}/webhooks/${encodeURIComponent(webhookId)}`,
       { method: 'DELETE' },
     ),
+  sponsorMatches: (
+    id: string,
+    limitOrParams: number | { limit?: number; offset?: number } = 20,
+    offset?: number,
+  ) => {
+    const params =
+      typeof limitOrParams === 'number' ? { limit: limitOrParams, offset } : limitOrParams;
+    return request<{ items: SponsorMatch[] }>(
+      `/campaigns/${encodeURIComponent(id)}/sponsor-pool${query(params)}`,
+    );
+  },
+  refunds: (
+    id: string,
+    limitOrParams: number | { limit?: number; offset?: number } = 20,
+    offset?: number,
+  ) => {
+    const params =
+      typeof limitOrParams === 'number' ? { limit: limitOrParams, offset } : limitOrParams;
+    return request<{ items: Refund[] }>(
+      `/campaigns/${encodeURIComponent(id)}/refunds${query(params)}`,
+    );
+  },
+  pledges: (
+    id: string,
+    limitOrParams: number | { limit?: number; offset?: number } = 20,
+    offset?: number,
+  ) => {
+    const params =
+      typeof limitOrParams === 'number' ? { limit: limitOrParams, offset } : limitOrParams;
+    return request<{ items: Pledge[] }>(
+      `/campaigns/${encodeURIComponent(id)}/pledges${query(params)}`,
+    );
+  },
 };

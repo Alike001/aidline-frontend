@@ -29,14 +29,25 @@ export default async function DonorPage(props: PageProps<'/donors/[address]'>) {
       <h1 className="figure mt-3 break-all text-[1.75rem] font-normal sm:text-[2.25rem]">
         {shortAddress(address, 8)}
       </h1>
-      <a
-        href={explorer.account(address)}
-        target="_blank"
-        rel="noreferrer"
-        className="link mt-2 inline-block text-sm"
-      >
-        View wallet on explorer
-      </a>
+      <div className="mt-2 flex gap-4">
+        <a
+          href={explorer.account(address)}
+          target="_blank"
+          rel="noreferrer"
+          className="link inline-block text-sm"
+        >
+          View wallet on explorer
+        </a>
+        {history && (
+          <a
+            href={`/donors/${encodeURIComponent(address)}/export.csv`}
+            download={`giving-history-${address.slice(0, 8)}.csv`}
+            className="link inline-block text-sm"
+          >
+            Download as CSV
+          </a>
+        )}
+      </div>
 
       {!history ? (
         <div className="mt-10">
