@@ -2,6 +2,7 @@ import { config } from './config';
 
 export type CampaignKind = 'emergency' | 'climate';
 export type CampaignStatus = 'active' | 'completed' | 'cancelled' | 'expired';
+export type CampaignSort = 'newest' | 'ending_soon' | 'most_funded';
 
 export interface CampaignMetadata {
   title: string;
@@ -344,6 +345,11 @@ function query(params: Record<string, string | number | undefined>): string {
   return s ? `?${s}` : '';
 }
 
+/** Public URL of a campaign's donation, release and refund CSV export. */
+export function campaignCsvUrl(id: string): string {
+  return `${config.apiUrl}/campaigns/${encodeURIComponent(id)}/export.csv`;
+}
+
 export const api = {
   stats: () => request<Stats>('/stats'),
   campaigns: (
@@ -351,10 +357,13 @@ export const api = {
       kind?: CampaignKind;
       status?: CampaignStatus;
       q?: string;
+      sort?: CampaignSort;
+      category?: string;
       limit?: number;
       offset?: number;
     } = {},
   ) => request<{ items: Campaign[]; total: number }>(`/campaigns${query(params)}`),
+  categories: () => request<{ items: string[] }>('/categories'),
   verifierCampaigns: (address: string) =>
     request<{ items: Campaign[] }>(`/verifiers/${encodeURIComponent(address)}/campaigns`),
   campaign: (id: string) => request<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`),

@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/nextjs-vite';
+import { useEffect, type ReactNode } from 'react';
 import { fn, mocked, sb } from 'storybook/test';
 
 import { I18nProvider } from '../src/components/i18n/I18nProvider';
@@ -23,6 +24,23 @@ sb.mock('../src/lib/useTx.ts');
 sb.mock('../src/lib/verifierQueue.ts', { spy: true });
 
 const TEST_ADDRESS = 'GVERIFIER1234567890ABCDEF1234567890ABCDEF1234567890A';
+
+function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  return (
+    <div
+      data-theme={theme}
+      className={
+        theme === 'dark' ? 'bg-[#14130F] text-[#F1EBDD] p-6' : 'bg-[#F6F1E7] text-[#1B1A17] p-6'
+      }
+    >
+      {children}
+    </div>
+  );
+}
 
 type WalletValue = ReturnType<typeof useWallet>;
 
@@ -153,16 +171,11 @@ const preview: Preview = {
       }
 
       return (
-        <div
-          data-theme={theme}
-          className={
-            theme === 'dark' ? 'bg-[#14130F] text-[#F1EBDD] p-6' : 'bg-[#F6F1E7] text-[#1B1A17] p-6'
-          }
-        >
+        <ThemeFrame theme={theme}>
           <I18nProvider key={locale}>
             <Story />
           </I18nProvider>
-        </div>
+        </ThemeFrame>
       );
     },
   ],

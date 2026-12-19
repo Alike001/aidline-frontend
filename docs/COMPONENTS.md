@@ -31,8 +31,8 @@ Every file in `src/components/`. **Client** means the file starts with `'use cli
 | `i18n/LanguageSwitcher.tsx`         | Language picker in the header               | yes    | [story](i18n/LanguageSwitcher.stories.tsx)       |
 | `i18n/T.tsx`                        | `<T>` / `<TPlural>` for server copy         | yes    | —                                                |
 | `layout/NavLinks.tsx`               | Header navigation links                     | yes    | —                                                |
-| `layout/SiteFooter.tsx`             | Site footer                                 | no     | —                                                |
-| `layout/SiteHeader.tsx`             | Site header shell                           | no     | —                                                |
+| `layout/SiteFooter.tsx`             | Site footer                                 | no     | [story](layout/SiteFooter.stories.tsx)           |
+| `layout/SiteHeader.tsx`             | Site header shell                           | no     | [story](layout/SiteHeader.stories.tsx)           |
 | `layout/ThemeToggle.tsx`            | Light / dark toggle                         | yes    | [story](layout/ThemeToggle.stories.tsx)          |
 | `layout/Wordmark.tsx`               | Aidline wordmark                            | no     | —                                                |
 | `receipt/ShareReceipt.tsx`          | Shareable donation receipt                  | yes    | —                                                |

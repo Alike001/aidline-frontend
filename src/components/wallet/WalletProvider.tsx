@@ -23,7 +23,7 @@ type WalletState =
   | { status: 'disconnected' }
   | { status: 'connected'; address: string; walletName: string | null };
 
-interface WalletContextValue {
+export interface WalletContextValue {
   state: WalletState;
   address: string | null;
   /** Balance of the campaign token in its smallest unit. Null while unknown or unfunded. */
@@ -39,7 +39,7 @@ interface WalletContextValue {
   checkNetwork: () => Promise<void>;
 }
 
-const WalletContext = createContext<WalletContextValue | null>(null);
+export const WalletContext = createContext<WalletContextValue | null>(null);
 
 const BALANCE_REFRESH_MS = 20_000;
 

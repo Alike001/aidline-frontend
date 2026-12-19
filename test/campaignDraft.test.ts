@@ -8,6 +8,7 @@ const emptyDraft: CampaignDraft = {
   summary: '',
   description: '',
   location: '',
+  category: '',
   organizer: '',
   imageUrl: '',
   beneficiaryInput: null,
@@ -30,6 +31,15 @@ describe('campaign drafts', () => {
   it('round trips a valid local draft', () => {
     const draft = { ...emptyDraft, title: 'Flood relief', verifier: 'GABC' };
     expect(parseCampaignDraft(JSON.stringify(draft))).toEqual(draft);
+  });
+
+  it('accepts older drafts that have no category field', () => {
+    const older: Partial<CampaignDraft> = { ...emptyDraft };
+    delete older.category;
+    expect(parseCampaignDraft(JSON.stringify({ ...older, title: 'Flood relief' }))).toMatchObject({
+      title: 'Flood relief',
+      category: '',
+    });
   });
 
   it('rejects malformed or incompatible draft data', () => {
