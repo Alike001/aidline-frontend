@@ -28,6 +28,9 @@ const TEST_ADDRESS = 'GVERIFIER1234567890ABCDEF1234567890ABCDEF1234567890A';
 function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    return () => {
+      delete document.documentElement.dataset.theme;
+    };
   }, [theme]);
 
   return (
