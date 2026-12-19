@@ -84,6 +84,12 @@ describe('automated accessibility checks', () => {
       'src/components/forms/VerifierApplicationForm.tsx',
       'src/components/forms/VerifierBondPanel.tsx',
       'src/components/forms/CreateCampaignForm.tsx',
+      'src/components/forms/start/StoryFieldset.tsx',
+      'src/components/forms/start/CoverUpload.tsx',
+      'src/components/forms/start/MilestonesFieldset.tsx',
+      'src/components/forms/start/PeopleFieldset.tsx',
+      'src/components/campaign/DonateAmountInput.tsx',
+      'src/components/campaign/PledgeLookup.tsx',
     ];
 
     for (const relativePath of files) {
