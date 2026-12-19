@@ -56,6 +56,7 @@ export interface Milestone {
   txHash: string | null;
   proofUri: string | null;
   proof: Proof | null;
+  fee?: string | null;
 }
 
 export interface EmergencyAdvance {
@@ -68,6 +69,7 @@ export interface CampaignDetail extends Omit<Campaign, 'milestones'> {
   milestones: Milestone[];
   emergencyAdvance?: EmergencyAdvance | null;
   sponsor?: string | null;
+  minDonation?: string | null;
 }
 
 export interface Donation {

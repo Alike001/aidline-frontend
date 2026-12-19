@@ -2,11 +2,11 @@ import type { Decorator } from '@storybook/nextjs-vite';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { mocked } from 'storybook/test';
 
-import { WalletContext, type WalletContextValue } from '@/components/wallet/WalletProvider';
+import { useWallet, type WalletContextValue } from '@/components/wallet/WalletProvider';
 import { api, type CampaignDetail, type DonorHistory } from '@/lib/api';
 import { config } from '@/lib/config';
 import { FiatContext, type FiatContextValue } from '@/lib/fiat';
-import { contributionOf, getPledge, tokenAllowance } from '@/lib/stellar/balance';
+import { contributionOf, getPledge, isContractPaused, tokenAllowance } from '@/lib/stellar/balance';
 import { useTx, type TxState } from '@/lib/useTx';
 
 // Public test fixtures only. No wallet kit or real provider is mounted.
@@ -81,6 +81,13 @@ const fakeFiat: FiatContextValue = {
 
 type TxValue = ReturnType<typeof useTx>;
 const StoryTxContext = createContext<TxValue | null>(null);
+const StoryWalletContext = createContext<WalletContextValue | null>(null);
+
+function useStoryWallet(): WalletContextValue {
+  const value = useContext(StoryWalletContext);
+  if (!value) throw new Error('Panel stories require panelStoryDecorator.');
+  return value;
+}
 
 function useStoryTx(): TxValue {
   const value = useContext(StoryTxContext);
@@ -129,13 +136,13 @@ function PanelFrame({ scenario, children }: { scenario: PanelScenario; children:
   };
 
   return (
-    <WalletContext.Provider value={wallet}>
+    <StoryWalletContext.Provider value={wallet}>
       <FiatContext.Provider value={fakeFiat}>
         <StoryTxContext.Provider value={tx}>
           <div className="w-full max-w-md">{children}</div>
         </StoryTxContext.Provider>
       </FiatContext.Provider>
-    </WalletContext.Provider>
+    </StoryWalletContext.Provider>
   );
 }
 
@@ -146,6 +153,8 @@ export const panelStoryDecorator: Decorator = (Story, context) => {
   mocked(contributionOf).mockImplementation(fakeContribution);
   mocked(tokenAllowance).mockResolvedValue(1000n * UNIT);
   mocked(getPledge).mockResolvedValue(null);
+  mocked(isContractPaused).mockResolvedValue(false);
+  mocked(useWallet).mockImplementation(useStoryWallet);
   mocked(useTx).mockImplementation(useStoryTx);
 
   return (

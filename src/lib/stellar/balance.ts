@@ -98,9 +98,7 @@ export interface ApprovalGate {
 }
 
 /** Reads the campaign's approval-cooldown gate from the Aidline contract. */
-export async function getApprovalGate(
-  campaignId: string | bigint,
-): Promise<ApprovalGate | null> {
+export async function getApprovalGate(campaignId: string | bigint): Promise<ApprovalGate | null> {
   const raw = await simulateRead(
     config.contractId,
     'get_campaign',
@@ -112,7 +110,9 @@ export async function getApprovalGate(
   const cooldown = campaign.approval_cooldown;
   const last = campaign.last_approval_time;
   if (
-    (typeof cooldown !== 'bigint' && typeof cooldown !== 'number' && typeof cooldown !== 'string') ||
+    (typeof cooldown !== 'bigint' &&
+      typeof cooldown !== 'number' &&
+      typeof cooldown !== 'string') ||
     (typeof last !== 'bigint' && typeof last !== 'number' && typeof last !== 'string')
   ) {
     return null;
@@ -143,6 +143,18 @@ export async function getBondRequirement(): Promise<bigint> {
 export async function getBondWithdrawDelay(): Promise<number> {
   const raw = await simulateRead(config.contractId, 'bond_withdraw_delay');
   return raw === null || raw === undefined ? 0 : Number(raw);
+}
+
+/** Returns the current platform fee in basis points, or `null` when it cannot be read. */
+export async function getPlatformFee(): Promise<number | null> {
+  const raw = await simulateRead(config.contractId, 'platform_fee');
+  return raw === null || raw === undefined ? null : Number(raw);
+}
+
+/** Returns whether the contract is paused, or `null` when it cannot be read. */
+export async function isContractPaused(): Promise<boolean | null> {
+  const raw = await simulateRead(config.contractId, 'is_paused');
+  return raw === null || raw === undefined ? null : Boolean(raw);
 }
 
 /** Returns the on-chain bond record for `verifier`, or `null` if none exists. */

@@ -9,6 +9,7 @@ import { config } from '@/lib/config';
 import { formatAmount, parseAmount } from '@/lib/format';
 import { getSponsorPool, type SponsorPoolData } from '@/lib/stellar/balance';
 import { aidline } from '@/lib/stellar/tx';
+import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
 import { useTx } from '@/lib/useTx';
 
 import { SponsorPool } from './SponsorPool';
@@ -36,6 +37,7 @@ export function SponsorPoolPanel({
 }) {
   const { address, state: wallet, balance, connect, sign, refreshBalance } = useWallet();
   const { state, run, reset, busy } = useTx();
+  const paused = useContractPaused();
 
   const [pool, setPool] = useState<SponsorPoolData | null>(initialPool);
   const [amountInput, setAmountInput] = useState('100');
@@ -132,6 +134,11 @@ export function SponsorPoolPanel({
 
   return (
     <div className="space-y-5">
+      {paused && (
+        <p className="text-xs text-danger" role="status">
+          {PAUSED_REASON}
+        </p>
+      )}
       {pool && (
         <div>
           <SponsorPool pool={pool} />
@@ -140,7 +147,7 @@ export function SponsorPoolPanel({
               <button
                 type="button"
                 className="btn btn-secondary w-full"
-                disabled={busy}
+                disabled={busy || paused}
                 onClick={() => void handleReturn()}
               >
                 Return unused matching funds ({formatAmount(pool.remaining)})
@@ -240,7 +247,7 @@ export function SponsorPoolPanel({
               <button
                 type="submit"
                 className="btn btn-primary w-full"
-                disabled={busy || depositInvalid !== null}
+                disabled={busy || paused || depositInvalid !== null}
               >
                 Fund matching pool
                 {amount !== null && amount > 0n ? ` (${formatAmount(amount)})` : ''}

@@ -5,6 +5,8 @@ import { Container } from '@/components/ui/Container';
 import { TxLink } from '@/components/ui/TxLink';
 import { api, type AdminInfo } from '@/lib/api';
 import { config, explorer } from '@/lib/config';
+import { formatFeePercent } from '@/lib/donateAmount';
+import { getPlatformFee } from '@/lib/stellar/balance';
 
 export const metadata: Metadata = { title: 'How it works' };
 
@@ -85,6 +87,7 @@ export default async function HowItWorksPage() {
     admin = null;
   }
   const adminChanges = admin?.history ?? admin?.changes ?? [];
+  const feeBps = await getPlatformFee().catch(() => null);
 
   return (
     <Container className="pt-12">
@@ -106,6 +109,12 @@ export default async function HowItWorksPage() {
                 {s.body.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
+                {s.kicker === 'Platform fee' && feeBps !== null && feeBps > 0 && (
+                  <p>
+                    The current platform fee is {formatFeePercent(feeBps)}% of each released
+                    milestone.
+                  </p>
+                )}
               </div>
             </div>
           </section>

@@ -207,6 +207,40 @@ export const aidline = {
       on,
     ),
 
+  /** Creates a campaign with a minimum donation floor and returns its ID. */
+  createCampaignMinDonation: (
+    p: {
+      creator: string;
+      beneficiary: string;
+      verifier: string;
+      token?: string;
+      kind: 'emergency' | 'climate';
+      metadataUri: string;
+      deadline: Date;
+      milestones: bigint[];
+      minDonation: bigint;
+    },
+    sign: Signer,
+    on?: (s: Status) => void,
+  ) =>
+    invoke<bigint>(
+      p.creator,
+      'create_campaign_min_donation',
+      [
+        addr(p.creator),
+        addr(p.beneficiary),
+        addr(p.verifier),
+        addr(p.token ?? config.tokenId),
+        xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(p.kind === 'emergency' ? 'Emergency' : 'Climate')]),
+        str(p.metadataUri),
+        u64(Math.floor(p.deadline.getTime() / 1000)),
+        nativeToScVal(p.milestones.map((m) => nativeToScVal(m, { type: 'i128' }))),
+        i128(p.minDonation),
+      ],
+      sign,
+      on,
+    ),
+
   addVerifier: (admin: string, verifier: string, sign: Signer, on?: (s: Status) => void) =>
     invoke(admin, 'add_verifier', [addr(verifier)], sign, on),
 

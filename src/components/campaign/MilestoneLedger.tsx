@@ -84,6 +84,7 @@ export function MilestoneLedger({
         const isCovered = escrowCovered[m.index] ?? false;
         const image = m.proof?.files.filter((f) => f.type.startsWith('image/')) ?? [];
         const docs = m.proof?.files.filter((f) => !f.type.startsWith('image/')) ?? [];
+        const fee = m.released && m.fee && /^\d+$/.test(m.fee) ? BigInt(m.fee) : 0n;
         return (
           <li key={m.index} className="grid grid-cols-[2.5rem_1fr] gap-x-4 pb-10 last:pb-0">
             <div className="relative flex flex-col items-center">
@@ -177,6 +178,11 @@ export function MilestoneLedger({
                       </>
                     )}
                   </p>
+                  {fee > 0n && (
+                    <p className="text-[0.8125rem] text-ink-muted">
+                      Platform fee <span className="figure">{formatAmount(m.fee!)}</span>
+                    </p>
+                  )}
                 </div>
               ) : (
                 <p className="mt-2 text-[0.9375rem] text-ink-muted">

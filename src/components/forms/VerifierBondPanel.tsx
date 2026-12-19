@@ -13,6 +13,7 @@ import {
   type VerifierBond,
 } from '@/lib/stellar/balance';
 import { aidline } from '@/lib/stellar/tx';
+import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
 import { useTx } from '@/lib/useTx';
 
 function formatDuration(seconds: number): string {
@@ -38,6 +39,7 @@ export function VerifierBondPanel({
 }) {
   const { address, state: wallet, balance, connect, sign, refreshBalance } = useWallet();
   const { state, run, busy } = useTx();
+  const paused = useContractPaused();
 
   const [requirement, setRequirement] = useState<bigint>(() => BigInt(initialRequirement));
   const [withdrawDelay, setWithdrawDelay] = useState<number>(initialWithdrawDelay);
@@ -182,7 +184,7 @@ export function VerifierBondPanel({
           <button
             type="button"
             className="btn"
-            disabled={busy}
+            disabled={busy || paused}
             onClick={() => void handleDeregister()}
           >
             Deregister verifier
@@ -215,7 +217,7 @@ export function VerifierBondPanel({
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy || remainingWaitSeconds > 0 || bond.remaining <= 0n}
+            disabled={busy || paused || remainingWaitSeconds > 0 || bond.remaining <= 0n}
             onClick={() => void handleWithdraw()}
           >
             {remainingWaitSeconds > 0
@@ -267,7 +269,11 @@ export function VerifierBondPanel({
                 : `Posts at least ${formatAmount(requirement)} into escrow and registers your wallet immediately.`}
             </p>
           </div>
-          <button type="submit" className="btn btn-primary" disabled={busy || Boolean(invalid)}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={busy || paused || Boolean(invalid)}
+          >
             {parsedAmount && !invalid
               ? `Register with a bond (${formatAmount(parsedAmount)})`
               : 'Register with a bond'}
@@ -275,6 +281,11 @@ export function VerifierBondPanel({
         </form>
       )}
 
+      {paused && (
+        <p className="text-xs text-danger" role="status">
+          {PAUSED_REASON}
+        </p>
+      )}
       <TxStatus state={state} success={successMessage} />
     </div>
   );

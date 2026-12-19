@@ -10,6 +10,7 @@ import { formatAmount } from '@/lib/format';
 import { refundEstimate } from '@/lib/refund';
 import { contributionOf } from '@/lib/stellar/balance';
 import { aidline } from '@/lib/stellar/tx';
+import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
 import { useTx } from '@/lib/useTx';
 
 interface Position {
@@ -29,6 +30,7 @@ interface Lookup {
 export function RefundPanel({ campaign }: { campaign: CampaignDetail }) {
   const { address, sign, isWrongNetwork } = useWallet();
   const { state, run, busy } = useTx();
+  const paused = useContractPaused();
   const [lookup, setLookup] = useState<Lookup | null>(null);
   const [retry, setRetry] = useState(0);
   const phaseKey = JSON.stringify(state.phase);
@@ -126,7 +128,7 @@ export function RefundPanel({ campaign }: { campaign: CampaignDetail }) {
       <button
         type="button"
         className="btn btn-primary mt-5 w-full"
-        disabled={busy || position.estimate === 0n || isWrongNetwork}
+        disabled={busy || position.estimate === 0n || isWrongNetwork || paused}
         onClick={() =>
           void run(
             (on) => aidline.refund(address, campaign.id, sign, on),
@@ -142,6 +144,11 @@ export function RefundPanel({ campaign }: { campaign: CampaignDetail }) {
       {isWrongNetwork && (
         <p className="mt-2 text-xs text-danger" role="status">
           Switch your wallet to {config.network} to continue.
+        </p>
+      )}
+      {paused && (
+        <p className="mt-2 text-xs text-danger" role="status">
+          {PAUSED_REASON}
         </p>
       )}
       <TxStatus state={state} success="Your unspent share has been returned to your wallet." />
