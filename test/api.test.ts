@@ -73,6 +73,24 @@ describe('api requests', () => {
     expect(url).toBe(`${config.apiUrl}/campaigns?kind=climate&q=haiti&limit=12&offset=0`);
   });
 
+  it('searches campaigns through the API with q combined with filters and pagination', async () => {
+    const fetchMock = respond(200, { items: [], total: 7 });
+    await api.campaigns({
+      kind: 'emergency',
+      status: 'completed',
+      q: 'clean water',
+      limit: 12,
+      offset: 24,
+    });
+    const url = new URL(String((fetchMock.mock.calls[0] as unknown[])[0]));
+    expect(url.pathname).toBe('/campaigns');
+    expect(url.searchParams.get('kind')).toBe('emergency');
+    expect(url.searchParams.get('status')).toBe('completed');
+    expect(url.searchParams.get('q')).toBe('clean water');
+    expect(url.searchParams.get('limit')).toBe('12');
+    expect(url.searchParams.get('offset')).toBe('24');
+  });
+
   it('sends no question mark when there are no parameters', async () => {
     const fetchMock = respond(200, { items: [], total: 0 });
     await api.campaigns();

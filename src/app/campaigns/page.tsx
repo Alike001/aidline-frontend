@@ -73,37 +73,6 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
   let total = result?.total ?? 0;
   const categoryOptions = categoriesResult?.items ?? [];
 
-  // Filter client-side if query provided and backend has not yet implemented q filtering
-  if (q && result) {
-    const term = q.toLowerCase();
-    const filtered = items.filter((c) => {
-      const m = c.metadata;
-      return Boolean(
-        m?.title?.toLowerCase().includes(term) ||
-        m?.summary?.toLowerCase().includes(term) ||
-        m?.location?.toLowerCase().includes(term) ||
-        m?.organizer?.toLowerCase().includes(term),
-      );
-    });
-
-    if (
-      filtered.length < items.length ||
-      (items.length > 0 &&
-        !items.some((c) => {
-          const m = c.metadata;
-          return Boolean(
-            m?.title?.toLowerCase().includes(term) ||
-            m?.summary?.toLowerCase().includes(term) ||
-            m?.location?.toLowerCase().includes(term) ||
-            m?.organizer?.toLowerCase().includes(term),
-          );
-        }))
-    ) {
-      items = filtered;
-      total = filtered.length;
-    }
-  }
-
   // Until aidline-backend#85 supports category on /campaigns, filter the returned page.
   if (category && result) {
     const filtered = items.filter((c) => c.metadata?.category === category);

@@ -15,6 +15,7 @@ interface Props {
 
 // Embeds are loaded inside third-party pages; keep them out of search results.
 export const metadata: Metadata = {
+  title: 'Campaign embed',
   robots: { index: false, follow: false },
 };
 
