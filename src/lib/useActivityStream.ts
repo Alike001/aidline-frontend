@@ -15,7 +15,10 @@ export function useActivityStream(
   campaignId?: string,
 ) {
   const onMessageRef = useRef(onMessage);
-  onMessageRef.current = onMessage;
+
+  useEffect(() => {
+    onMessageRef.current = onMessage;
+  }, [onMessage]);
 
   useEffect(() => {
     let stopped = false;
