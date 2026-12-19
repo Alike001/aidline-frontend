@@ -198,7 +198,7 @@ describe('aidline wrappers', () => {
     expect(mocks.getLatestLedger).toHaveBeenCalled();
     expect(lastCall()).toEqual({
       method: 'approve',
-      args: [account, contractId, 500n, 519400n],
+      args: [account, contractId, 500n, 519400],
     });
   });
 
