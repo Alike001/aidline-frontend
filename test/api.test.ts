@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   api,
   ApiError,
+  campaignCsvUrl,
   donorPosition,
   MAX_RETRY_AFTER_MS,
   parseRetryAfter,
@@ -76,6 +77,29 @@ describe('api requests', () => {
     const fetchMock = respond(200, { items: [], total: 0 });
     await api.campaigns();
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe(`${config.apiUrl}/campaigns`);
+  });
+
+  it('sends sort and category filters to the campaigns endpoint', async () => {
+    const fetchMock = respond(200, { items: [], total: 0 });
+    await api.campaigns({ sort: 'ending_soon', category: 'flood' });
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe(
+      `${config.apiUrl}/campaigns?sort=ending_soon&category=flood`,
+    );
+  });
+
+  it('loads the campaign category list', async () => {
+    const fetchMock = respond(200, { items: ['flood', 'shelter'] });
+    await expect(api.categories()).resolves.toEqual({ items: ['flood', 'shelter'] });
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe(`${config.apiUrl}/categories`);
+  });
+
+  it('builds the campaign CSV export link from config.apiUrl and the campaign id', () => {
+    expect(campaignCsvUrl('42')).toBe(`${config.apiUrl}/campaigns/42/export.csv`);
+  });
+
+  it('explains the rate limit wait time in seconds', () => {
+    expect(rateLimitWaitMessage(30)).toBe('Too many requests. Try again in 30 seconds.');
+    expect(rateLimitWaitMessage(1)).toBe('Too many requests. Try again in 1 second.');
   });
 
   it('paginates donations with limit and offset', async () => {
@@ -199,12 +223,14 @@ describe('api errors', () => {
       json: async () => ({ message: 'rate_limited' }),
     }));
     vi.stubGlobal('fetch', fetchMock);
-    const err = (await api.createMetadata({
-      title: 'T',
-      summary: 'S',
-      description: 'D',
-      location: 'L',
-    }).catch((e: unknown) => e)) as ApiError;
+    const err = (await api
+      .createMetadata({
+        title: 'T',
+        summary: 'S',
+        description: 'D',
+        location: 'L',
+      })
+      .catch((e: unknown) => e)) as ApiError;
     expect(err.status).toBe(429);
     expect(err.message).toBe(rateLimitWaitMessage(30));
     expect(err.retryAfterSeconds).toBe(30);

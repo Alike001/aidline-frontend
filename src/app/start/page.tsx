@@ -4,18 +4,19 @@ import Link from 'next/link';
 import { T } from '@/components/i18n/T';
 import { CreateCampaignForm } from '@/components/forms/CreateCampaignForm';
 import { Container } from '@/components/ui/Container';
-import { api, type GdacsAlert } from '@/lib/api';
+import { api, type CampaignKind, type GdacsAlert } from '@/lib/api';
 import { safe } from '@/lib/safe';
 
 export const metadata: Metadata = { title: 'Start a campaign' };
 
 export default async function StartPage(props: PageProps<'/start'>) {
-  const [searchParams, verifiers, alerts] = await Promise.all([
+  const [searchParams, verifiers, alerts, categories] = await Promise.all([
     props.searchParams,
     safe(api.verifiers),
     safe(api.alerts),
+    safe(api.categories),
   ]);
-  const initialValues = {
+  const initialValues: { kind?: CampaignKind; title?: string; location?: string } = {
     kind:
       searchParams.kind === 'emergency' || searchParams.kind === 'climate'
         ? searchParams.kind
@@ -62,6 +63,7 @@ export default async function StartPage(props: PageProps<'/start'>) {
         <CreateCampaignForm
           verifiers={verifiers?.items ?? []}
           verifiersUnavailable={verifiers === null}
+          categories={categories?.items ?? []}
           initialValues={initialValues}
         />
       </div>

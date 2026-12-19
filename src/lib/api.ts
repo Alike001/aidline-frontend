@@ -2,6 +2,7 @@ import { config } from './config';
 
 export type CampaignKind = 'emergency' | 'climate';
 export type CampaignStatus = 'active' | 'completed' | 'cancelled' | 'expired';
+export type CampaignSort = 'newest' | 'ending_soon' | 'most_funded';
 
 export interface CampaignMetadata {
   title: string;
@@ -289,7 +290,7 @@ export function parseRetryAfter(header: string | null | undefined): number | nul
 }
 
 export function rateLimitWaitMessage(seconds: number): string {
-  return Too many requests. Try again in  second.;
+  return `Too many requests. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`;
 }
 
 /**
@@ -329,7 +330,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const retryAfterSeconds =
       res.status === 429 ? (parseRetryAfter(res.headers?.get?.('Retry-After')) ?? 60) : undefined;
     const message =
-      res.status === 429 ? rateLimitWaitMessage(retryAfterSeconds ?? 60) : (body?.message ?? res.statusText);
+      res.status === 429
+        ? rateLimitWaitMessage(retryAfterSeconds ?? 60)
+        : (body?.message ?? res.statusText);
     throw new ApiError(res.status, message, body?.issues ?? [], requestId, retryAfterSeconds);
   }
   return body as T;
@@ -342,6 +345,11 @@ function query(params: Record<string, string | number | undefined>): string {
   return s ? `?${s}` : '';
 }
 
+/** Public URL of a campaign's donation, release and refund CSV export. */
+export function campaignCsvUrl(id: string): string {
+  return `${config.apiUrl}/campaigns/${encodeURIComponent(id)}/export.csv`;
+}
+
 export const api = {
   stats: () => request<Stats>('/stats'),
   campaigns: (
@@ -349,10 +357,13 @@ export const api = {
       kind?: CampaignKind;
       status?: CampaignStatus;
       q?: string;
+      sort?: CampaignSort;
+      category?: string;
       limit?: number;
       offset?: number;
     } = {},
   ) => request<{ items: Campaign[]; total: number }>(`/campaigns${query(params)}`),
+  categories: () => request<{ items: string[] }>('/categories'),
   verifierCampaigns: (address: string) =>
     request<{ items: Campaign[] }>(`/verifiers/${encodeURIComponent(address)}/campaigns`),
   campaign: (id: string) => request<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`),
@@ -369,8 +380,7 @@ export const api = {
   },
   releases: (limit = 6) => request<{ items: Release[] }>(`/releases${query({ limit })}`),
   alerts: () => request<{ items: GdacsAlert[] }>('/alerts'),
-  activityStreamUrl: (campaignId?: string) =>
-    `${config.apiUrl}/events${query({ campaignId })}`,
+  activityStreamUrl: (campaignId?: string) => `${config.apiUrl}/events${query({ campaignId })}`,
   verifiers: () => request<{ items: Verifier[] }>('/verifiers'),
   verifier: (address: string) =>
     request<Verifier & { active: boolean }>(`/verifiers/${encodeURIComponent(address)}`),

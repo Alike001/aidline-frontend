@@ -18,8 +18,9 @@ import { SponsorPoolPanel } from '@/components/campaign/SponsorPoolPanel';
 import { SponsorMatches } from '@/components/campaign/SponsorMatches';
 import { PledgesList } from '@/components/campaign/PledgesList';
 import { VerifierPanel } from '@/components/campaign/VerifierPanel';
+import { T } from '@/components/i18n/T';
 import { Container } from '@/components/ui/Container';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, campaignCsvUrl } from '@/lib/api';
 import { getCampaign } from '@/lib/campaignData';
 import { explorer, config } from '@/lib/config';
 import { deadlineLabel, formatDate, shortAddress, splitParagraphs } from '@/lib/format';
@@ -265,6 +266,11 @@ export default async function CampaignPage(props: PageProps<'/campaigns/[id]'>) 
                   <span className="figure">#{campaign.id}</span>
                 </Fact>
               </dl>
+              <p className="mt-4 text-sm">
+                <a href={campaignCsvUrl(campaign.id)} download className="link">
+                  <T k="campaign.downloadCsv" />
+                </a>
+              </p>
             </section>
           </div>
         </aside>

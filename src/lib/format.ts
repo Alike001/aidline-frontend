@@ -81,6 +81,12 @@ export function percent(part: string | bigint, total: string | bigint): number {
   return Number((BigInt(part) * 10_000n) / t) / 100;
 }
 
+/** Turns a category slug from the API into a readable label, e.g. "food_security" -> "Food security". */
+export function formatCategory(category: string): string {
+  const text = category.replace(/_/g, ' ').trim();
+  return text ? text[0]!.toUpperCase() + text.slice(1) : '';
+}
+
 export function shortAddress(address: string, size = 4): string {
   if (address.length <= size * 2 + 1) return address;
   return `${address.slice(0, size)}…${address.slice(-size)}`;

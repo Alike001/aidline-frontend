@@ -1,5 +1,24 @@
 import type { Preview } from '@storybook/nextjs-vite';
+import { useEffect, type ReactNode } from 'react';
+
 import '../src/app/globals.css';
+
+function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  return (
+    <div
+      data-theme={theme}
+      className={
+        theme === 'dark' ? 'bg-[#14130F] text-[#F1EBDD] p-6' : 'bg-[#F6F1E7] text-[#1B1A17] p-6'
+      }
+    >
+      {children}
+    </div>
+  );
+}
 
 const preview: Preview = {
   parameters: {
@@ -34,16 +53,11 @@ const preview: Preview = {
   },
   decorators: [
     (Story, context) => {
-      const theme = context.globals.theme || 'light';
+      const theme = context.globals.theme === 'dark' ? 'dark' : 'light';
       return (
-        <div
-          data-theme={theme}
-          className={
-            theme === 'dark' ? 'bg-[#14130F] text-[#F1EBDD] p-6' : 'bg-[#F6F1E7] text-[#1B1A17] p-6'
-          }
-        >
+        <ThemeFrame theme={theme}>
           <Story />
-        </div>
+        </ThemeFrame>
       );
     },
   ],
