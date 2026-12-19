@@ -1,7 +1,15 @@
 import type { Preview } from '@storybook/nextjs-vite';
 import { useEffect, type ReactNode } from 'react';
+import { sb } from 'storybook/test';
 
 import '../src/app/globals.css';
+
+// Panel decorators supply offline implementations before rendering their children.
+// Keep pure API helpers (for example donorPosition) intact.
+sb.mock('../src/lib/api.ts', { spy: true });
+sb.mock('../src/lib/stellar/balance.ts');
+sb.mock('../src/lib/stellar/tx.ts');
+sb.mock('../src/lib/useTx.ts');
 
 function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
   useEffect(() => {
@@ -21,6 +29,7 @@ function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: Re
 }
 
 const preview: Preview = {
+  initialGlobals: { theme: 'light' },
   parameters: {
     controls: {
       matchers: {

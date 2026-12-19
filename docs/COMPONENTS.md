@@ -11,12 +11,12 @@ Every file in `src/components/`. **Client** means the file starts with `'use cli
 | `campaign/CampaignCover.tsx`        | Campaign cover artwork                      | yes    | [story](campaign/CampaignCover.stories.tsx)      |
 | `campaign/CreatorPanel.tsx`         | Creator actions (release, cancel)           | yes    | —                                                |
 | `campaign/DeadlineLabel.tsx`        | Deadline / countdown label                  | yes    | —                                                |
-| `campaign/DonatePanel.tsx`          | Donate form and pledge submit               | yes    | —                                                |
+| `campaign/DonatePanel.tsx`          | Donate form and pledge submit               | yes    | [story](campaign/DonatePanel.stories.tsx)        |
 | `campaign/FundingBar.tsx`           | Goal / raised / released progress bar       | yes    | [story](campaign/FundingBar.stories.tsx)         |
 | `campaign/MilestoneLedger.tsx`      | Milestone list and release state            | no     | [story](campaign/MilestoneLedger.stories.tsx)    |
 | `campaign/OnChainProofPanel.tsx`    | On-chain proof links for a campaign         | no     | —                                                |
 | `campaign/RecentDonations.tsx`      | Recent donations list                       | yes    | [story](campaign/RecentDonations.stories.tsx)    |
-| `campaign/RefundPanel.tsx`          | Donor refund action                         | yes    | —                                                |
+| `campaign/RefundPanel.tsx`          | Donor refund action                         | yes    | [story](campaign/RefundPanel.stories.tsx)        |
 | `campaign/ReleaseFeed.tsx`          | Feed of milestone releases                  | no     | —                                                |
 | `campaign/SponsorPool.tsx`          | Sponsor matching pool display               | no     | [story](campaign/SponsorPool.stories.tsx)        |
 | `campaign/SponsorPoolPanel.tsx`     | Sponsor pool setup / return                 | yes    | —                                                |
