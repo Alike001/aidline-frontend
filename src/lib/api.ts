@@ -110,6 +110,24 @@ export interface Release {
   proof: Proof | null;
 }
 
+export interface GdacsAlert {
+  id: string;
+  eventType: string;
+  country: string;
+  severity: string;
+}
+
+export type ActivityEventType = 'donation' | 'release' | 'refund';
+
+export interface ActivityEvent {
+  id: string;
+  type: ActivityEventType;
+  campaignId: string;
+  campaignTitle: string | null;
+  amount: string | null;
+  createdAt: string;
+}
+
 export interface Stats {
   campaigns: number;
   activeCampaigns: number;
@@ -314,6 +332,8 @@ export const api = {
       offset?: number;
     } = {},
   ) => request<{ items: Campaign[]; total: number }>(`/campaigns${query(params)}`),
+  verifierCampaigns: (address: string) =>
+    request<{ items: Campaign[] }>(`/verifiers/${encodeURIComponent(address)}/campaigns`),
   campaign: (id: string) => request<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`),
   donations: (
     id: string,
@@ -327,6 +347,9 @@ export const api = {
     );
   },
   releases: (limit = 6) => request<{ items: Release[] }>(`/releases${query({ limit })}`),
+  alerts: () => request<{ items: GdacsAlert[] }>('/alerts'),
+  activityStreamUrl: (campaignId?: string) =>
+    `${config.apiUrl}/events${query({ campaignId })}`,
   verifiers: () => request<{ items: Verifier[] }>('/verifiers'),
   verifier: (address: string) =>
     request<Verifier & { active: boolean }>(`/verifiers/${encodeURIComponent(address)}`),

@@ -11,7 +11,7 @@ import { explorer } from '@/lib/config';
 import { formatAmount, shortAddress } from '@/lib/format';
 import { safe } from '@/lib/safe';
 import { getVerifierBond } from '@/lib/stellar/balance';
-import { campaignsForVerifier, releasesForVerifier } from '@/lib/verifierProfile';
+import { releasesForVerifier } from '@/lib/verifierProfile';
 import { safeExternalUrl } from '@/lib/url';
 
 async function loadVerifier(address: string) {
@@ -56,11 +56,11 @@ export default async function VerifierProfilePage(props: PageProps<'/verifiers/[
   }
 
   const [campaigns, releases, bond] = await Promise.all([
-    safe(() => api.campaigns({ limit: 100 })),
+    safe(() => api.verifierCampaigns(address)),
     safe(() => api.releases(100)),
     safe(() => getVerifierBond(address)),
   ]);
-  const overseen = campaigns ? campaignsForVerifier(campaigns.items, address) : null;
+  const overseen = campaigns?.items ?? null;
   const verified = releases ? releasesForVerifier(releases.items, address) : null;
   const website = safeExternalUrl(verifier.website);
 

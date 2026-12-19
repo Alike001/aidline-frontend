@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { CampaignCard } from '@/components/campaign/CampaignCard';
+import { LiveActivityFeed } from '@/components/campaign/LiveActivityFeed';
 import { ReleaseFeed } from '@/components/campaign/ReleaseFeed';
 import { DonationReleaseChart } from '@/components/charts/DonationReleaseChart';
 import { Container } from '@/components/ui/Container';
@@ -62,6 +63,12 @@ export default async function HomePage() {
             totalDonated={stats?.totalDonated}
             totalReleased={stats?.totalReleased}
           />
+        </Container>
+      </section>
+
+      <section className="border-t border-rule py-12">
+        <Container>
+          <LiveActivityFeed />
         </Container>
       </section>
 

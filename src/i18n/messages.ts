@@ -67,6 +67,17 @@ export const en = {
 
   'backed.mark': 'You backed this campaign',
 
+  'alerts.kicker': 'GDACS alerts',
+  'alerts.title': 'Recent emergencies back home',
+  'alerts.severity': 'Severity',
+  'alerts.start': 'Start a campaign for this alert',
+  'activity.kicker': 'Live activity',
+  'activity.title': 'Giving and releases as they happen',
+  'activity.waiting': 'New donations, releases and refunds will appear here.',
+  'activity.donation': 'Donation',
+  'activity.release': 'Milestone released',
+  'activity.refund': 'Refund',
+
   'tx.progress': 'Transaction progress',
   'tx.step.build': 'Build',
   'tx.step.sign': 'Sign',
@@ -167,6 +178,17 @@ export const fr: Record<MessageKey, string> = {
 
   'backed.mark': 'Vous avez soutenu cette campagne',
 
+  'alerts.kicker': 'Alertes du GDACS',
+  'alerts.title': 'Urgences récentes au pays',
+  'alerts.severity': 'Gravité',
+  'alerts.start': 'Lancer une campagne pour cette alerte',
+  'activity.kicker': 'Activité en direct',
+  'activity.title': 'Dons et versements en temps réel',
+  'activity.waiting': 'Les nouveaux dons, versements et remboursements apparaîtront ici.',
+  'activity.donation': 'Don',
+  'activity.release': 'Étape versée',
+  'activity.refund': 'Remboursement',
+
   'tx.progress': 'Progression de la transaction',
   'tx.step.build': 'Préparation',
   'tx.step.sign': 'Signature',
@@ -264,6 +286,17 @@ export const es: Record<MessageKey, string> = {
   'deadline.ended': 'Finalizó el {date}',
 
   'backed.mark': 'Apoyaste esta campaña',
+
+  'alerts.kicker': 'Alertas del GDACS',
+  'alerts.title': 'Emergencias recientes en casa',
+  'alerts.severity': 'Gravedad',
+  'alerts.start': 'Iniciar una campaña para esta alerta',
+  'activity.kicker': 'Actividad en directo',
+  'activity.title': 'Donaciones y desembolsos al momento',
+  'activity.waiting': 'Aquí aparecerán las nuevas donaciones, desembolsos y reembolsos.',
+  'activity.donation': 'Donación',
+  'activity.release': 'Hito desembolsado',
+  'activity.refund': 'Reembolso',
 
   'tx.progress': 'Progreso de la transacción',
   'tx.step.build': 'Preparar',

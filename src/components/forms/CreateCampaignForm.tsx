@@ -66,19 +66,21 @@ function CharacterCount({ value, max, min }: { value: string; max: number; min?:
 export function CreateCampaignForm({
   verifiers,
   verifiersUnavailable = false,
+  initialValues,
 }: {
   verifiers: Verifier[];
   verifiersUnavailable?: boolean;
+  initialValues?: { kind?: CampaignKind; title?: string; location?: string };
 }) {
   const router = useRouter();
   const { address, state: wallet, connect, sign } = useWallet();
   const { state, run, busy } = useTx();
 
-  const [kind, setKind] = useState<CampaignKind>('emergency');
-  const [title, setTitle] = useState('');
+  const [kind, setKind] = useState<CampaignKind>(initialValues?.kind ?? 'emergency');
+  const [title, setTitle] = useState(initialValues?.title ?? '');
   const [summary, setSummary] = useState('');
   const [description, setDescription] = useState('');
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState(initialValues?.location ?? '');
   const [organizer, setOrganizer] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [coverFile, setCoverFile] = useState<File | null>(null);
