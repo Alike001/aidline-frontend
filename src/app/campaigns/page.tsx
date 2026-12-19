@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CampaignCard } from '@/components/campaign/CampaignCard';
 import { Container } from '@/components/ui/Container';
 import { Notice } from '@/components/ui/Notice';
-import { api, type Campaign, type CampaignKind, type CampaignStatus } from '@/lib/api';
+import { api, type CampaignKind, type CampaignStatus } from '@/lib/api';
 import { safe } from '@/lib/safe';
 
 export const metadata: Metadata = {
@@ -40,39 +40,8 @@ export default async function CampaignsPage(props: PageProps<'/campaigns'>) {
     api.campaigns({ kind, status, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
   );
 
-  let items: Campaign[] = result?.items ?? [];
-  let total = result?.total ?? 0;
-
-  // Filter client-side if query provided and backend has not yet implemented q filtering
-  if (q && result) {
-    const term = q.toLowerCase();
-    const filtered = items.filter((c) => {
-      const m = c.metadata;
-      return Boolean(
-        m?.title?.toLowerCase().includes(term) ||
-        m?.summary?.toLowerCase().includes(term) ||
-        m?.location?.toLowerCase().includes(term) ||
-        m?.organizer?.toLowerCase().includes(term),
-      );
-    });
-
-    if (
-      filtered.length < items.length ||
-      (items.length > 0 &&
-        !items.some((c) => {
-          const m = c.metadata;
-          return Boolean(
-            m?.title?.toLowerCase().includes(term) ||
-            m?.summary?.toLowerCase().includes(term) ||
-            m?.location?.toLowerCase().includes(term) ||
-            m?.organizer?.toLowerCase().includes(term),
-          );
-        }))
-    ) {
-      items = filtered;
-      total = filtered.length;
-    }
-  }
+  const items = result?.items ?? [];
+  const total = result?.total ?? 0;
 
   const href = (next: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
