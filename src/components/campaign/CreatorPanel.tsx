@@ -7,12 +7,14 @@ import { useWallet } from '@/components/wallet/WalletProvider';
 import { api, ApiError, type CampaignDetail, type CampaignWebhook } from '@/lib/api';
 import { config } from '@/lib/config';
 import { aidline } from '@/lib/stellar/tx';
+import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
 import { useTx } from '@/lib/useTx';
 
 /** Lets the campaign creator stop a campaign, which opens refunds for donors. */
 export function CreatorPanel({ campaign }: { campaign: CampaignDetail }) {
   const { address, sign, isWrongNetwork } = useWallet();
   const { state, run, busy } = useTx();
+  const paused = useContractPaused();
   const [confirming, setConfirming] = useState(false);
   const [webhooks, setWebhooks] = useState<CampaignWebhook[] | null>(null);
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -87,7 +89,7 @@ export function CreatorPanel({ campaign }: { campaign: CampaignDetail }) {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || isWrongNetwork}
+              disabled={busy || isWrongNetwork || paused}
               onClick={() =>
                 void run(
                   (on) => aidline.cancelCampaign(address, campaign.id, sign, on),
@@ -109,6 +111,11 @@ export function CreatorPanel({ campaign }: { campaign: CampaignDetail }) {
           {isWrongNetwork && (
             <p className="mt-2 text-xs text-danger" role="status">
               Switch your wallet to {config.network} to continue.
+            </p>
+          )}
+          {paused && (
+            <p className="mt-2 text-xs text-danger" role="status">
+              {PAUSED_REASON}
             </p>
           )}
         </div>

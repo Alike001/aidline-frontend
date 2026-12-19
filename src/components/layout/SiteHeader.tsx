@@ -2,6 +2,7 @@ import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Container } from '@/components/ui/Container';
 import { CurrencyPicker } from '@/components/ui/CurrencyPicker';
 import { WalletButton } from '@/components/wallet/WalletButton';
+import { PausedBanner } from '@/components/wallet/PausedBanner';
 import { WrongNetworkBanner } from '@/components/wallet/WrongNetworkBanner';
 import { config } from '@/lib/config';
 
@@ -12,6 +13,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-rule bg-paper">
       <WrongNetworkBanner />
+      <PausedBanner />
       <Container className="flex h-16 items-center justify-between gap-6">
         <div className="flex items-center gap-3">
           <Wordmark />

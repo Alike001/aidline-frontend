@@ -24,6 +24,7 @@ import {
 } from '@/lib/proofUpload';
 import { describeError } from '@/lib/stellar/errors';
 import { getApprovalGate, type ApprovalGate } from '@/lib/stellar/balance';
+import { PAUSED_REASON, useContractPaused } from '@/lib/useContractPaused';
 import { aidline } from '@/lib/stellar/tx';
 import { useTx } from '@/lib/useTx';
 
@@ -37,6 +38,7 @@ interface ProofPreview {
 export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
   const { address, sign, isWrongNetwork } = useWallet();
   const { state, run, busy } = useTx();
+  const paused = useContractPaused();
   const [note, setNote] = useState('');
   const [previews, setPreviews] = useState<ProofPreview[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -267,8 +269,8 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
           </div>
           {inCooldown && (
             <p className="text-[0.9375rem] text-ink-muted" role="status">
-              Next approval allowed {formatRelativeTime(new Date(nextApprovalAt).toISOString())}{' '}
-              ({new Date(nextApprovalAt).toLocaleString()}).
+              Next approval allowed {formatRelativeTime(new Date(nextApprovalAt).toISOString())} (
+              {new Date(nextApprovalAt).toLocaleString()}).
             </p>
           )}
           <button
@@ -276,6 +278,7 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
             className="btn btn-primary w-full"
             disabled={
               busy ||
+              paused ||
               note.trim().length < 10 ||
               !isProofSelectionValid(files) ||
               isWrongNetwork ||
@@ -288,6 +291,11 @@ export function VerifierPanel({ campaign }: { campaign: CampaignDetail }) {
           {isWrongNetwork && (
             <p className="text-xs text-danger" role="status">
               Switch your wallet to {config.network} to continue.
+            </p>
+          )}
+          {paused && (
+            <p className="text-xs text-danger" role="status">
+              {PAUSED_REASON}
             </p>
           )}
           {uploadError && (
