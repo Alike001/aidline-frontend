@@ -7,6 +7,7 @@ import {
   formatDate,
   UNKNOWN_AMOUNT,
   formatAmount,
+  formatCategory,
   formatRelativeTime,
   parseAmount,
   percent,
@@ -186,6 +187,14 @@ describe('splitParagraphs', () => {
   it('returns empty array for empty string or only whitespace', () => {
     expect(splitParagraphs('')).toEqual([]);
     expect(splitParagraphs('   \n\n   ')).toEqual([]);
+  });
+});
+
+describe('formatCategory', () => {
+  it('turns a category slug into a readable label', () => {
+    expect(formatCategory('flood')).toBe('Flood');
+    expect(formatCategory('food_security')).toBe('Food security');
+    expect(formatCategory('')).toBe('');
   });
 });
 

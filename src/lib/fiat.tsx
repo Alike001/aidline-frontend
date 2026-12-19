@@ -22,7 +22,7 @@ export interface Rates {
   ngn: number;
 }
 
-interface FiatContextValue {
+export interface FiatContextValue {
   currency: Currency;
   setCurrency: (c: Currency) => void;
   rates: Rates | null;
@@ -32,7 +32,7 @@ interface FiatContextValue {
   formatFiat: (stroops: string | bigint) => string | null;
 }
 
-const FiatContext = createContext<FiatContextValue | null>(null);
+export const FiatContext = createContext<FiatContextValue | null>(null);
 
 const STORAGE_KEY = 'aidline_currency';
 

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CampaignCover } from '@/components/campaign/CampaignCover';
 import { KIND } from '@/components/campaign/kind';
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { TxStatus } from '@/components/ui/TxStatus';
 import { useWallet } from '@/components/wallet/WalletProvider';
 import {
@@ -28,7 +29,13 @@ import {
 } from '@/lib/campaignDraft';
 import { defaultDeadline, minimumDeadline } from '@/lib/deadline';
 import { errorFieldId, errorSummary, fieldA11y } from '@/lib/formA11y';
-import { formatAmount, parseAmount, shortAddress, splitParagraphs } from '@/lib/format';
+import {
+  formatAmount,
+  formatCategory,
+  parseAmount,
+  shortAddress,
+  splitParagraphs,
+} from '@/lib/format';
 import { formatFileSize, PROOF_UPLOAD_LIMITS } from '@/lib/proofUpload';
 import { describeError } from '@/lib/stellar/errors';
 import { aidline } from '@/lib/stellar/tx';
@@ -66,13 +73,16 @@ function CharacterCount({ value, max, min }: { value: string; max: number; min?:
 export function CreateCampaignForm({
   verifiers,
   verifiersUnavailable = false,
+  categories = [],
   initialValues,
 }: {
   verifiers: Verifier[];
   verifiersUnavailable?: boolean;
+  categories?: string[];
   initialValues?: { kind?: CampaignKind; title?: string; location?: string };
 }) {
   const router = useRouter();
+  const { t } = useI18n();
   const { address, state: wallet, connect, sign } = useWallet();
   const { state, run, busy } = useTx();
 
@@ -81,6 +91,7 @@ export function CreateCampaignForm({
   const [summary, setSummary] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState(initialValues?.location ?? '');
+  const [category, setCategory] = useState('');
   const [organizer, setOrganizer] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [coverFile, setCoverFile] = useState<File | null>(null);
@@ -122,6 +133,7 @@ export function CreateCampaignForm({
       summary,
       description,
       location,
+      category,
       organizer,
       imageUrl,
       beneficiaryInput,
@@ -147,6 +159,7 @@ export function CreateCampaignForm({
     summary,
     description,
     location,
+    category,
     organizer,
     imageUrl,
     beneficiaryInput,
@@ -176,6 +189,7 @@ export function CreateCampaignForm({
     summary: summary.trim(),
     description: description.trim(),
     location: location.trim(),
+    category: category || undefined,
     organizer: organizer.trim() || undefined,
     imageUrl: imageUrl.trim() || undefined,
   };
@@ -431,6 +445,7 @@ export function CreateCampaignForm({
                 setSummary(draft.summary);
                 setDescription(draft.description);
                 setLocation(draft.location);
+                setCategory(categories.includes(draft.category) ? draft.category : '');
                 setOrganizer(draft.organizer);
                 setImageUrl(draft.imageUrl);
                 setBeneficiary(draft.beneficiaryInput);
@@ -577,6 +592,30 @@ export function CreateCampaignForm({
           <CharacterCount value={location} max={120} min={2} />
           {err('location')}
         </div>
+        {categories.length > 0 && (
+          <div>
+            <label className="label" htmlFor="category">
+              {t('campaign.category')}
+            </label>
+            <select
+              id="category"
+              className="field"
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                clearMetadata();
+              }}
+            >
+              <option value="">{t('campaign.categoryNone')}</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {formatCategory(c)}
+                </option>
+              ))}
+            </select>
+            <p className="hint">{t('campaign.categoryHint')}</p>
+          </div>
+        )}
         <div>
           <label className="label" htmlFor="organizer">
             Raised by <span className="font-normal text-ink-muted">(optional)</span>

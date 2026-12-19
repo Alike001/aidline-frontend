@@ -8,6 +8,7 @@ export interface CampaignDraft {
   summary: string;
   description: string;
   location: string;
+  category: string;
   organizer: string;
   imageUrl: string;
   beneficiaryInput: string | null;
@@ -41,7 +42,10 @@ export function parseCampaignDraft(raw: string | null): CampaignDraft | null {
     ) {
       return null;
     }
-    return value as CampaignDraft;
+    return {
+      ...(value as CampaignDraft),
+      category: typeof value.category === 'string' ? value.category : '',
+    };
   } catch {
     return null;
   }
@@ -79,6 +83,7 @@ export function isCampaignDraftEmpty(draft: CampaignDraft): boolean {
     draft.summary === '' &&
     draft.description === '' &&
     draft.location === '' &&
+    draft.category === '' &&
     draft.organizer === '' &&
     draft.imageUrl === '' &&
     draft.beneficiaryInput === null &&
