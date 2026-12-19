@@ -6,6 +6,9 @@ import '../src/app/globals.css';
 function ThemeFrame({ theme, children }: { theme: 'light' | 'dark'; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    return () => {
+      delete document.documentElement.dataset.theme;
+    };
   }, [theme]);
 
   return (
